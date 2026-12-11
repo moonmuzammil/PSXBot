@@ -1,5 +1,43 @@
 # PSX Bot
 
-Local-first PSX research and paper-trading assistant. Live trading is disabled.
+Local-first research and **paper-trading** assistant for the Pakistan Stock Exchange.
+**Live trading is not implemented**: there is no broker connection, and live modes refuse to start.
 
-See `docs/PSX_TRADING_AGENT_PRODUCT_SPEC.md` and `docs/implementation-plan.md`.
+- Spec: `docs/PSX_TRADING_AGENT_PRODUCT_SPEC.md`
+- Plan: `docs/implementation-plan.md` · Progress: `docs/PROGRESS.md`
+- Decisions/open questions: `docs/decisions.md` · Data sources: `docs/data-sources.md`
+
+## Install (macOS, Python 3.11+)
+
+```bash
+cd PSXBot
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e ".[ui,dev]"
+psx-agent init
+```
+
+## Try it with synthetic data
+
+```bash
+psx-agent demo        # loads FX_* synthetic tickers (not market data)
+psx-agent status
+```
+
+## Use your own files
+
+```bash
+psx-agent sources enable owner_psx_prices --note "Downloaded by me from PSX DPS for personal research"
+psx-agent import bars ~/Downloads/closing_rates.csv
+psx-agent sources enable owner_shariah_list --note "Official KMI All Share list"
+psx-agent import shariah ~/Downloads/kmi_all_share.csv --list-name KMI_ALL_SHARE_2026H2 --effective-from 2026-07-01
+psx-agent dq          # data-quality issues
+```
+
+Data lives in `./local_data` (or `$PSX_AGENT_HOME`) and is git-ignored.
+
+## Develop
+
+```bash
+python3 -m pytest
+ruff check src tests
+```

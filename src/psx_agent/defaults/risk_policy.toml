@@ -1,0 +1,25 @@
+# Provisional limits for SIMULATION ONLY (spec §7.2). Not owner-approved for live use.
+# AI and learning code may not change this file; edits are owner actions recorded in policy_versions.
+version = "risk-2026.12-sim-1"
+approved_by_owner_for_paper = true
+approved_for_live = false
+
+[limits]
+trade_risk_bps = 50              # 0.5% of equity planned loss per new trade incl. costs
+daily_loss_halt_bps = 150        # 1.5%
+weekly_loss_halt_bps = 300       # 3%
+drawdown_halt_bps = 800          # 8% from high-water mark
+max_stock_exposure_bps = 1500    # 15%
+max_sector_exposure_bps = 3000   # 30%
+min_cash_reserve_bps = 2000      # 20%
+min_reward_risk_x100 = 200       # 2.00 : 1 net
+max_open_risk_bps = 100          # 1% aggregate open planned risk
+max_orders_per_day = 5
+max_data_age_sessions = 1        # bar used for a decision must be from the latest session
+
+[rules]
+allow_averaging_down = false
+allow_short = false
+allow_margin = false
+allow_intraday_round_trip = false
+require_verified_shariah = true

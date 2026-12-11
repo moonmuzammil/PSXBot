@@ -73,7 +73,7 @@ Goal: `psx-agent init` creates a local database; owner-provided (or fixture) pri
 | P2-T6 | Trading calendar: owner-editable holiday/session file with version + effective date; Friday split session; Ramadan override | `market/calendar.py`, `config/calendar_2026.toml` | T3 | Holiday/Friday recess → session closed; stale calendar → "unknown", blocks orders | S |
 | P2-T7 | Corporate actions import (bonus, split, dividend, rights) and adjusted-price series for features only | `market/corporate_actions.py` | T5 | Adjusted series correct on fixture; raw prices untouched | M |
 | P2-T8 | `shariah`: eligibility list import with effective dates and evidence ref; point-in-time lookup | `shariah/eligibility.py` | T4 | Unknown/conflicting → `UNKNOWN`; lookup respects dates | S |
-| P2-T9 | Fixtures: clearly labelled **synthetic** data (`FIXTURE_` tickers) for tests; never shown as real | `tests/fixtures/*` | T5–T8 | UI/report label fixture data as synthetic | S |
+| P2-T9 | Fixtures: clearly labelled **synthetic** data (`FX_*` tickers) for tests; never shown as real | `tests/fixtures/*` | T5–T8 | UI/report label fixture data as synthetic | S |
 | P2-T10 | CLI: `init`, `import bars|calendar|shariah|actions`, `status` | `cli.py` | all | End-to-end import of fixtures on clean machine | S |
 
 **Phase gate:** repeatable setup, provenance stored, quality failures tested.
@@ -204,7 +204,7 @@ Phases 2–7 ≈ 17–24 working days of AI-assisted effort, as in the spec. Bui
 | Risk | Impact | Mitigation |
 |---|---|---|
 | No entitled data | Research is limited to what owner imports | Manual drop-folder import; data-sources register |
-| Fixture data mistaken for real | Wrong conclusions | `FIXTURE_` tickers, "SYNTHETIC" banner |
+| Fixture data mistaken for real | Wrong conclusions | `FX_*` tickers, "SYNTHETIC" banner |
 | Unverified fees understate costs | Overstated paper returns | UNVERIFIED flag + ×1.5/×2 cost stress in every backtest |
 | Overfitting during learning | False edge | Locked holdout, walk-forward, owner approval for promotions |
 | Small account (PKR 10k) | Many trades sized to 0 | Report "too small" no-trade reasons; compare 1–2-position variant |

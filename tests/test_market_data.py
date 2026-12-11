@@ -1,0 +1,71 @@
+from datetime import UTC, date, datetime
+
+from psx_agent.ingestion.importers import import_bars_file, import_corporate_actions_file
+from psx_agent.ingestion.sources import enable_source
+from psx_agent.market.bars import parse_bars
+from psx_agent.market.calendar import Calendar, SessionStatus, default_calendar_dict
+from psx_agent.market.corporate_actions import adjusted_bars
+
+from .conftest import write
+
+HDR = "date,symbol,open,high,low,close,volume\n"
+
+
+def test_parser_rejects_bad_rows():
+    text = HDR + (
+        "2026-12-01,AAA,10,11,9,10.5,100\n"
+        "2026-12-02,AAA,10,9,11,10,100\n"     # high < low
+        "2026-12-03,AAA,0,1,0,1,100\n"        # non-positive
+        "not-a-date,AAA,1,1,1,1,1\n"
+        "2027-12-01,AAA,1,1,1,1,1\n"          # future
+        "2026-12-04,AAA,10,11,9,10,100\n"
+        "2026-12-04,AAA,10,11,9,10.2,100\n"   # conflicting duplicate -> both dropped
+    )
+    res = parse_bars(text, today=date(2026, 12, 11))
+    codes = sorted(i[1] for i in res.issues)
+    assert [b.session_date for b in res.bars] == ["2026-12-01"]
+    assert codes == ["BAD_DATE", "CONFLICTING_DUPLICATE", "FUTURE_DATE", "NON_POSITIVE_PRICE", "OHLC_INCONSISTENT"]
+
+
+def test_psx_pipe_format():
+    text = "01-Dec-2026|ABC|0801|ABC Ltd|10.00|11.00|9.50|10.50|12,000|10.10|\n"
+    res = parse_bars(text, today=date(2026, 12, 11))
+    assert res.bars[0].close == 1050 and res.bars[0].volume == 12000
+
+
+def test_reimport_and_revision(app, tmp_path):
+    enable_source(app.db, "owner_psx_prices", "personal use")
+    p1 = write(tmp_path, "a.csv", HDR + "2026-12-01,ABC,10,11,9,10.5,100\n")
+    assert import_bars_file(app, p1).stats["inserted"] == 1
+    again = import_bars_file(app, p1)
+    assert again.duplicate_file and again.stats["unchanged"] == 1
+    p2 = write(tmp_path, "b.csv", HDR + "2026-12-01,ABC,10,11,9,10.6,100\n")
+    assert import_bars_file(app, p2).stats["revised"] == 1
+    assert app.db.scalar("SELECT COUNT(*) FROM bar_revisions") == 1
+    assert app.db.scalar("SELECT close FROM market_bars WHERE symbol='ABC'") == 1060
+
+
+def test_calendar_sessions():
+    cal = Calendar.from_dict(default_calendar_dict() | {"sessions": {
+        "mon_thu": [["09:30", "15:30"]], "friday": [["09:15", "12:00"], ["14:30", "16:30"]], "holidays": ["2026-12-25"]}})
+    pkt = lambda d, h, m: datetime(d.year, d.month, d.day, h - 5, m, tzinfo=UTC)  # noqa: E731
+    fri = date(2026, 12, 11)
+    assert cal.status_at(pkt(fri, 10, 0)) is SessionStatus.OPEN
+    assert cal.status_at(pkt(fri, 13, 0)) is SessionStatus.CLOSED  # Friday recess
+    assert cal.status_at(pkt(fri, 15, 0)) is SessionStatus.OPEN
+    assert cal.status_at(pkt(date(2026, 12, 25), 10, 0)) is SessionStatus.CLOSED  # holiday
+    assert cal.status_at(pkt(date(2026, 12, 12), 10, 0)) is SessionStatus.CLOSED  # Saturday
+    assert cal.status_at(pkt(date(2027, 6, 1), 10, 0)) is SessionStatus.UNKNOWN  # beyond validity
+
+
+def test_bonus_adjustment_is_point_in_time(app, tmp_path):
+    enable_source(app.db, "owner_psx_prices", "personal use")
+    enable_source(app.db, "owner_corporate_actions", "personal use")
+    import_bars_file(app, write(tmp_path, "p.csv", HDR + "2026-12-01,ABC,110,110,110,110,100\n2026-12-02,ABC,100,100,100,100,110\n"))
+    import_corporate_actions_file(app, write(tmp_path, "c.csv", "symbol,ex_date,type,ratio\nABC,2026-12-02,BONUS,0.10\n"))
+    adj = adjusted_bars(app.db, "ABC")
+    assert round(adj["close"].iloc[0], 4) == 100.0  # 110 / 1.10
+    assert int(adj["raw_close_paisa"].iloc[0]) == 11000  # raw kept
+    assert round(adj["volume"].iloc[0]) == 110
+    pit = adjusted_bars(app.db, "ABC", as_of=date(2026, 12, 1))
+    assert pit["close"].iloc[0] == 110.0  # action not yet known

@@ -1,0 +1,15 @@
+# Transaction cost schedule. *** UNVERIFIED PLACEHOLDER ***
+# Replace with MMK's official schedule (spec §7.3). While verified=false every report says so
+# and backtests also run with x1.5 and x2 cost stress.
+verified = false
+source = "placeholder - not from MMK"
+effective_from = "2026-01-01"
+
+commission_rate = "0.0015"        # 0.15% of trade value
+commission_min_per_share_pkr = "0.03"
+commission_min_per_trade_pkr = "0"
+sales_tax_on_commission = "0.15"  # provincial sales tax on brokerage
+cdc_rate = "0.00005"
+exchange_levy_rate = "0.0002"     # PSX/SECP/NCCPL levies combined, placeholder
+slippage_bps = 10                 # 0.10% each side, conservative assumption
+cgt_rate_estimate = "0.15"        # estimate only, shown separately from transaction charges

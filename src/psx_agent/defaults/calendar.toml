@@ -1,0 +1,21 @@
+# PSX trading calendar. *** UNVERIFIED *** — confirm against
+# https://www.psx.com.pk/psx/exchange/general/trading-hours and PSX notices, then set verified = true.
+# Times are Asia/Karachi (PKT) regular-market sessions. Pre-open/post-close phases are not modelled.
+version = "psx-cal-2026-draft"
+effective_from = "2026-01-01"
+valid_until = "2027-01-31"
+verified = false
+source = "draft defaults, not from an official PSX notice"
+
+[sessions]
+mon_thu = [["09:30", "15:30"]]
+friday = [["09:15", "12:00"], ["14:30", "16:30"]]
+
+# Add official holidays as "YYYY-MM-DD" from the PSX holiday notice.
+holidays = []
+
+# Special days (Ramadan timings, half days). Example:
+# [[overrides]]
+# date = "2026-03-02"
+# sessions = [["09:30", "13:30"]]
+# note = "Ramadan timing per PSX notice ..."
