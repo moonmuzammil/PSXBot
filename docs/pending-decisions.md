@@ -36,6 +36,13 @@ you decide. Non-critical choices I made myself are logged in `docs/decisions.md`
 - Connect the code folder (for example `~/Projects/PSX Bot`), then run `scripts/setup.sh`, `psx-agent demo`,
   `scripts/start.sh`, and optionally `scripts/install_launchd.sh`. Takes about 10 minutes.
 
+### PD-8. Check the WhatsApp Desktop reader on your Mac
+- Built and tested against a database shaped like WhatsApp Desktop's, but WhatsApp's real layout is not public.
+  On the Mac: grant Full Disk Access, run `psx-agent whatsapp chats` and `psx-agent whatsapp poll`, and check the
+  calls look right in the dashboard's Stockify inbox. If the layout differs, I'll adjust the reader; the export
+  fallback works meanwhile.
+- Also worth asking Stockify whether they offer an email or Telegram feed: that would be the official route.
+
 ### PD-7. Real Stockify samples (O-5)
 - A few exported messages (any personal details removed) would let me tune the parser to the group's real formats.
   The parser works on synthetic formats today.

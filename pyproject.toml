@@ -28,7 +28,7 @@ psx_agent = ["migrations/*.sql", "defaults/*.toml", "defaults/strategies/*.toml"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src"]
+pythonpath = ["src", "tests"]
 addopts = "-q"
 
 [tool.ruff]

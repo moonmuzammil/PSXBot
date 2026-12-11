@@ -1,6 +1,7 @@
 """Stockify inbox: manual paste, WhatsApp chat export (.txt) or CSV (spec §4.3).
 
-No WhatsApp automation and no network access: the owner pastes or exports messages themselves.
+No WhatsApp automation and no network access. Messages come from the owner (paste or export) or from the
+read-only WhatsApp Desktop reader in whatsapp_desktop.py.
 """
 
 from __future__ import annotations
@@ -63,7 +64,7 @@ def _parse_dt(d: str, t: str, ampm: str | None, date_order: str) -> datetime:
 def split_whatsapp_export(text: str, date_order: str = "dmy") -> list[tuple[datetime | None, str | None, str]]:
     out: list[list] = []
     for line in text.splitlines():
-        line = line.replace("‎", "")
+        line = line.replace("\u200e", "").replace("\u200f", "").replace("\u202f", " ").replace("\u00a0", " ")
         m = _ANDROID.match(line) or _IOS.match(line)
         if m:
             try:

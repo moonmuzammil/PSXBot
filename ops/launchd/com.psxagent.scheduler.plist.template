@@ -12,7 +12,7 @@
   <key>EnvironmentVariables</key>
   <dict><key>PSX_AGENT_HOME</key><string>__HOME__</string></dict>
   <key>WorkingDirectory</key><string>__REPO__</string>
-  <key>StartInterval</key><integer>900</integer>
+  <key>StartInterval</key><integer>300</integer>
   <key>RunAtLoad</key><true/>
   <key>StandardOutPath</key><string>__HOME__/logs/scheduler.log</string>
   <key>StandardErrorPath</key><string>__HOME__/logs/scheduler.log</string>

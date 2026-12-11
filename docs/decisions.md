@@ -9,6 +9,7 @@
 | D-003 | 2026-12-11 | Development uses synthetic fixtures (`FX_*` tickers) until owner supplies real files | Engineering | Fixtures always labelled synthetic |
 | D-005 | 2026-12-11 | Stockify calls parsed with confidence ≥80, a known symbol, entry and stop, and no warning flags are auto-accepted as ACTIVE; everything else waits for owner review. Short calls are research only. | Engineering | Keeps owner effort low; owner can cancel any call |
 | D-006 | 2026-12-11 | One position per symbol (no adding, no averaging down); shares can be sold only after settlement (possession); stops are simulated on daily bars with the stop assumed first when stop and target fall in one bar | Engineering | Conservative per spec §7.1, §10 |
+| D-007 | 2026-12-11 | Stockify calls can be read automatically from WhatsApp Desktop's local database: read-only copy, configured chats only, through the normal inbox and gates; off by default; no WhatsApp Web automation; export .txt stays as fallback | Owner (option 1) | Owner wants calls without manual pasting; avoids account-ban risk |
 | D-004 | 2026-12-11 | No live adapter module exists in the codebase during MVP | Engineering | Enforced by `test_live_lockout.py` |
 
 ## Open decisions (owner)
