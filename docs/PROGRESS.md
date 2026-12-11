@@ -2,7 +2,7 @@
 
 Generated from `docs/progress.csv` by `scripts/render_progress.py`. Live view: the PSX Bot build progress dashboard.
 
-**MVP (Phases 1–7):** 15/58 tasks done (26%). **All tasks:** 15/61.
+**MVP (Phases 1–7):** 22/58 tasks done (38%). **All tasks:** 22/61.
 
 Legend: ✅ done · 🔄 in progress · ⛔ blocked · ⬜ not started
 
@@ -32,16 +32,16 @@ Legend: ✅ done · 🔄 in progress · ⛔ blocked · ⬜ not started
 | ✅ | P2-T9 | `ingestion` | Synthetic test fixtures (clearly labelled) | FX_* tickers, fixture source |
 | ✅ | P2-T10 | `cli` | CLI: init, import, status |  |
 
-## Phase 3 — Stockify inbox (0/6)
+## Phase 3 — Stockify inbox (6/6)
 
 | | Task | Module | Title | Note |
 |---|---|---|---|---|
-| ⬜ | P3-T1 | `stockify` | Raw message store (paste / chat export / CSV) |  |
-| ⬜ | P3-T2 | `stockify` | Call parser with per-field confidence |  |
-| ⬜ | P3-T3 | `stockify` | Call lifecycle and revisions |  |
-| ⬜ | P3-T4 | `stockify` | Short-call and prompt-injection safety |  |
-| ⬜ | P3-T5 | `stockify` | News items with materiality and rumour flag |  |
-| ⬜ | P3-T6 | `cli` | Owner confirmation of uncertain fields |  |
+| ✅ | P3-T1 | `stockify` | Raw message store (paste / chat export / CSV) |  |
+| ✅ | P3-T2 | `stockify` | Call parser with per-field confidence | Golden tests on common formats; tune with real samples |
+| ✅ | P3-T3 | `stockify` | Call lifecycle and revisions |  |
+| ✅ | P3-T4 | `stockify` | Short-call and prompt-injection safety |  |
+| ✅ | P3-T5 | `stockify` | News items with materiality and rumour flag |  |
+| ✅ | P3-T6 | `cli` | Owner confirmation of uncertain fields |  |
 
 ## Phase 4 — Research & strategy (0/9)
 
@@ -72,11 +72,11 @@ Legend: ✅ done · 🔄 in progress · ⛔ blocked · ⬜ not started
 | ⬜ | P5-T9 | `execution` | Live trading lockout (tested) |  |
 | ⬜ | P5-T10 | `cli` | Kill switch |  |
 
-## Phase 6 — Memory & learning (0/8)
+## Phase 6 — Memory & learning (1/8)
 
 | | Task | Module | Title | Note |
 |---|---|---|---|---|
-| ⬜ | P6-T1 | `memory` | Full-text search over research and decisions |  |
+| ✅ | P6-T1 | `memory` | Full-text search over research and decisions | Built early for the Stockify inbox |
 | ⬜ | P6-T2 | `memory` | Pinned policy and context packets |  |
 | ⬜ | P6-T3 | `learning` | Outcome labelling |  |
 | ⬜ | P6-T4 | `learning` | Performance metrics with sample size |  |
@@ -122,14 +122,14 @@ Legend: ✅ done · 🔄 in progress · ⛔ blocked · ⬜ not started
 | Module | Done | Total |
 |---|---:|---:|
 | `backtest` | 0 | 3 |
-| `cli` | 1 | 4 |
+| `cli` | 2 | 4 |
 | `core` | 2 | 2 |
 | `docs` | 5 | 6 |
 | `execution` | 0 | 6 |
 | `ingestion` | 2 | 2 |
 | `learning` | 0 | 4 |
 | `market` | 3 | 4 |
-| `memory` | 1 | 5 |
+| `memory` | 2 | 5 |
 | `ops` | 0 | 4 |
 | `portfolio` | 0 | 1 |
 | `reports` | 0 | 1 |
@@ -137,6 +137,6 @@ Legend: ✅ done · 🔄 in progress · ⛔ blocked · ⬜ not started
 | `risk` | 0 | 4 |
 | `scheduler` | 0 | 1 |
 | `shariah` | 1 | 1 |
-| `stockify` | 0 | 5 |
+| `stockify` | 5 | 5 |
 | `strategies` | 0 | 2 |
 | `ui` | 0 | 1 |
