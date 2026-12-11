@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install (or with --remove, uninstall) the launchd job that runs `psx-agent scheduler tick` every 15 minutes.
+# Install (or with --remove, uninstall) the launchd job that runs `psx-agent scheduler tick` every 5 minutes.
 # Nothing is installed unless you run this script yourself.
 set -euo pipefail
 cd "$(dirname "$0")/.."

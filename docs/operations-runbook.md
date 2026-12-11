@@ -25,6 +25,38 @@ Set `PSX_AGENT_HOME` to keep data somewhere else (for example an encrypted volum
 Files that cannot be imported (for example a source not yet enabled) are moved to `inbox/rejected/<date>/` and
 raise an incident instead of blocking later runs.
 
+## Stockify from WhatsApp Desktop (automatic, read-only)
+
+The scheduler can read the Stockify chat straight from WhatsApp Desktop's local database on this Mac. It copies
+the database to a temp folder each time and reads the copy, so WhatsApp's files are never written and WhatsApp is
+never automated or contacted. Calls go through the same parser, confirmation rules, Shariah check and risk guard as
+pasted messages; nothing is traded on a call by itself.
+
+1. Install WhatsApp Desktop from the App Store, sign in, and keep it open or in the background so chats sync.
+2. Give **Full Disk Access** (System Settings → Privacy & Security → Full Disk Access):
+   - to **Terminal**, for running `psx-agent` by hand;
+   - to the Python the scheduler uses. `psx-agent whatsapp check` prints its path; add it with the **+** button
+     (press Cmd-Shift-G in the file picker to paste the path).
+3. Find the exact chat name: `psx-agent whatsapp chats`.
+4. Turn it on in `local_data/config.toml`:
+   ```toml
+   [whatsapp]
+   enabled = true
+   group_chats = ["<exact Stockify group name>"]
+   news_chats = []          # add the news channel's name if it appears in `whatsapp chats`
+   ```
+5. Allow the source once: `psx-agent sources enable stockify_group --note "my own Stockify membership, read locally"`.
+6. Test: `psx-agent whatsapp check`, then `psx-agent whatsapp poll`.
+
+It polls every 5 minutes from 08:45 to 17:30 PKT on trading days and every 30 minutes otherwise. The first read goes
+back 30 days. If reading fails (permission removed, WhatsApp updated its database layout), one WHATSAPP_READ_FAILED
+incident is raised and shown on the dashboard. **Fallback:** export the chat from WhatsApp (chat → More → Export
+chat → Without media) and drop the .txt into `local_data/inbox/stockify/`; it is deduplicated against what the reader
+already saw only when timestamps match, so prefer one route at a time.
+
+To wake the Mac before the open: `PSX_WAKE=1 scripts/setup.sh` schedules a 09:00 PKT weekday wake with `pmset`
+(undo with `sudo pmset repeat cancel`). The Mac must be plugged in and not shut down.
+
 ## Weekly
 
 - `reports/weekly/<year>-W<week>.md` is written after Friday's session.

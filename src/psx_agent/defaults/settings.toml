@@ -26,3 +26,12 @@ enabled = false
 provider = "ollama"
 model = "llama3.1:8b"
 endpoint = "http://127.0.0.1:11434"
+
+[whatsapp]                     # read-only reader for WhatsApp Desktop's local database (Mac). Off until you turn it on.
+enabled = false
+db_path = "~/Library/Group Containers/group.net.whatsapp.WhatsApp.shared/ChatStorage.sqlite"
+group_chats = ["Stockify"]     # exact chat names as WhatsApp shows them (see `psx-agent whatsapp chats`)
+news_chats = []
+backfill_days = 30             # how far back the first read goes
+market_poll_minutes = 5        # during 08:45-17:30 PKT on trading days
+off_hours_poll_minutes = 30

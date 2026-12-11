@@ -57,6 +57,8 @@ P7-T6,7,Dashboard backtests & ops,ui,Streamlit dashboard,Done,"10 screens on 127
 P7-T7,7,Dashboard backtests & ops,ops,"Setup, start, stop, backup scripts and runbook",Done,scripts/*.sh and docs/operations-runbook.md
 P7-T8,7,Dashboard backtests & ops,ops,End-to-end paper demo and restore test,Done,"Scheduled demo days, backup, restore"
 P7-T9,7,Dashboard backtests & ops,ops,Install and verify on the Mac,Blocked,Needs the PSX Bot folder connected on the Mac
+P7-T10,7,Dashboard backtests & ops,ingestion,Read Stockify from WhatsApp Desktop (read-only),Done,"Copies the local DB, reads configured chats, same inbox and gates; export fallback"
+P7-T11,7,Dashboard backtests & ops,ingestion,Check the WhatsApp reader on the Mac,Blocked,Needs Full Disk Access and the real chat on the Mac
 P8-T1,8,Forward paper validation,ops,Run 30–60+ sessions of paper trading,Blocked,Needs MVP and daily price files
 P9-T1,9,Broker integration,execution,Confirm MMK / StockIntel API eligibility,Blocked,Needs written broker confirmation
 P10-T1,10,Live pilot,execution,Owner-approved limited live pilot,Blocked,Needs every live activation checklist item

@@ -70,6 +70,37 @@ def run_job(app: App, name: str, period: str, fn: Callable[[], str | None], rep:
     return True
 
 
+def _trading_day(app: App, d: date) -> bool:
+    cal = active_calendar(app.db, d)
+    t = cal.is_trading_day(d) if cal else None
+    return d.weekday() < 5 if t is None else t
+
+
+def whatsapp_poll(app: App, now: datetime, rep: TickReport) -> None:
+    """Read new Stockify messages from WhatsApp Desktop (read-only), often during market hours, less often otherwise."""
+    from ..ingestion.stockify.whatsapp_desktop import poll, settings_of
+
+    w = settings_of(app)
+    if not w["enabled"]:
+        return
+    market = _trading_day(app, now.date()) and time(8, 45) <= now.time() <= time(17, 30)
+    every = int(w.get("market_poll_minutes", 5) if market else w.get("off_hours_poll_minutes", 30))
+    last = app.db.get_state("whatsapp:last_attempt")
+    if last and datetime.fromisoformat(last) > now - timedelta(minutes=every) + timedelta(seconds=30):
+        return
+    app.db.set_state("whatsapp:last_attempt", now.isoformat())
+    try:
+        r = poll(app)
+    except Exception as e:  # one open incident at a time; cleared by the owner after fixing access
+        if not app.db.scalar("SELECT 1 FROM incidents WHERE kind='WHATSAPP_READ_FAILED' AND resolved_at IS NULL"):
+            open_incident(app.db, "WARN", "WHATSAPP_READ_FAILED", str(e)[:500])
+        rep.notes.append(f"WhatsApp read failed: {e}")
+        return
+    heartbeat(app, "whatsapp", r.summary()[:500])
+    if not r.skipped_unchanged:
+        rep.notes.append(f"WhatsApp: {r.summary()}")
+
+
 def import_inbox(app: App) -> str:
     """Import files the owner dropped into <home>/inbox/{prices,stockify,news}/ and move them to inbox/processed/."""
     from ..ingestion.importers import import_bars_file
@@ -120,6 +151,8 @@ def tick(app: App, now: datetime | None = None) -> TickReport:
         heartbeat(app, detail=now.isoformat())
         if _inbox_has_files(app):
             run_job(app, "import_inbox", now.strftime("%Y-%m-%dT%H:%M:%S"), lambda: import_inbox(app), rep)
+
+        whatsapp_poll(app, now, rep)
 
         # end of day for every session with prices that has not been processed yet
         last_ok = app.db.scalar("SELECT MAX(period) FROM job_runs WHERE job_name='eod' AND status='OK'")

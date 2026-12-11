@@ -120,7 +120,7 @@ def register(sub) -> None:
     s.add_argument("--symbol")
     s.set_defaults(fn=cmd_search)
 
-    for extra in ("cli_phase4", "cli_phase5", "cli_phase6", "cli_phase7"):
+    for extra in ("cli_phase4", "cli_phase5", "cli_phase6", "cli_phase7", "cli_whatsapp"):
         try:
             mod = __import__(f"psx_agent.{extra}", fromlist=["register"])
         except ImportError:

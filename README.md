@@ -42,6 +42,7 @@ scripts/start.sh                       # dashboard on http://127.0.0.1:8501
 psx-agent scheduler tick               # import inbox files, paper session, learning, report, backup
 psx-agent backtest                     # replay history (also: train, validation, holdout, walk-forward, stress)
 psx-agent report daily                 # Markdown + CSV in local_data/reports
+psx-agent whatsapp check               # optional: read Stockify from WhatsApp Desktop (read-only, see runbook)
 ```
 
 See `docs/operations-runbook.md` for the full routine, scheduler install, backups and safety controls.

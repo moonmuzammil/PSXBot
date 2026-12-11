@@ -2,7 +2,7 @@
 
 Generated from `docs/progress.csv` by `scripts/render_progress.py`. Live view: the PSX Bot build progress dashboard.
 
-**MVP (Phases 1–7):** 56/58 tasks done (97%). **All tasks:** 56/61.
+**MVP (Phases 1–7):** 57/60 tasks done (95%). **All tasks:** 57/63.
 
 Legend: ✅ done · 🔄 in progress · ⛔ blocked · ⬜ not started
 
@@ -85,7 +85,7 @@ Legend: ✅ done · 🔄 in progress · ⛔ blocked · ⬜ not started
 | ✅ | P6-T7 | `memory` | Backup and restore | Online backup with sha256 manifest; current DB kept aside on restore |
 | ✅ | P6-T8 | `memory` | Crash and restart recovery test | Crash mid-session rolls back; rerun reconciles |
 
-## Phase 7 — Dashboard backtests & ops (8/9)
+## Phase 7 — Dashboard backtests & ops (9/11)
 
 | | Task | Module | Title | Note |
 |---|---|---|---|---|
@@ -98,6 +98,8 @@ Legend: ✅ done · 🔄 in progress · ⛔ blocked · ⬜ not started
 | ✅ | P7-T7 | `ops` | Setup, start, stop, backup scripts and runbook | scripts/*.sh and docs/operations-runbook.md |
 | ✅ | P7-T8 | `ops` | End-to-end paper demo and restore test | Scheduled demo days, backup, restore |
 | ⛔ | P7-T9 | `ops` | Install and verify on the Mac | Needs the PSX Bot folder connected on the Mac |
+| ✅ | P7-T10 | `ingestion` | Read Stockify from WhatsApp Desktop (read-only) | Copies the local DB, reads configured chats, same inbox and gates; export fallback |
+| ⛔ | P7-T11 | `ingestion` | Check the WhatsApp reader on the Mac | Needs Full Disk Access and the real chat on the Mac |
 
 ## Phase 8 — Forward paper validation (0/1)
 
@@ -126,7 +128,7 @@ Legend: ✅ done · 🔄 in progress · ⛔ blocked · ⬜ not started
 | `core` | 2 | 2 |
 | `docs` | 5 | 6 |
 | `execution` | 4 | 6 |
-| `ingestion` | 2 | 2 |
+| `ingestion` | 3 | 4 |
 | `learning` | 4 | 4 |
 | `market` | 4 | 4 |
 | `memory` | 5 | 5 |
