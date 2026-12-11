@@ -1,0 +1,11 @@
+id = "medium-trend-fund"
+version = "1"
+bucket = "MEDIUM"
+horizon_sessions = 60
+[params]
+min_fund_score = 3          # of 4 heuristic checks
+min_sma100_slope20 = 0.0
+max_above_sma50 = 0.08
+atr_stop_mult = 3.0
+reward_risk = 3.0
+entry_band = 0.01
