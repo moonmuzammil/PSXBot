@@ -2,7 +2,7 @@
 
 Generated from `docs/progress.csv` by `scripts/render_progress.py`. Live view: the PSX Bot build progress dashboard.
 
-**MVP (Phases 1–7):** 41/58 tasks done (71%). **All tasks:** 41/61.
+**MVP (Phases 1–7):** 48/58 tasks done (83%). **All tasks:** 48/61.
 
 Legend: ✅ done · 🔄 in progress · ⛔ blocked · ⬜ not started
 
@@ -72,18 +72,18 @@ Legend: ✅ done · 🔄 in progress · ⛔ blocked · ⬜ not started
 | ✅ | P5-T9 | `execution` | Live trading lockout (tested) |  |
 | ✅ | P5-T10 | `cli` | Kill switch |  |
 
-## Phase 6 — Memory & learning (1/8)
+## Phase 6 — Memory & learning (8/8)
 
 | | Task | Module | Title | Note |
 |---|---|---|---|---|
 | ✅ | P6-T1 | `memory` | Full-text search over research and decisions | Built early for the Stockify inbox |
-| ⬜ | P6-T2 | `memory` | Pinned policy and context packets |  |
-| ⬜ | P6-T3 | `learning` | Outcome labelling |  |
-| ⬜ | P6-T4 | `learning` | Performance metrics with sample size |  |
-| ⬜ | P6-T5 | `learning` | Stockify source scoring |  |
-| ⬜ | P6-T6 | `learning` | Lessons and experiment proposals (never auto-applied) |  |
-| ⬜ | P6-T7 | `memory` | Backup and restore |  |
-| ⬜ | P6-T8 | `memory` | Crash and restart recovery test |  |
+| ✅ | P6-T2 | `memory` | Pinned policy and context packets | psx-agent context |
+| ✅ | P6-T3 | `learning` | Outcome labelling | Frozen decisions; pending re-evaluated, resolved never rewritten |
+| ✅ | P6-T4 | `learning` | Performance metrics with sample size | Wilson CI, SE, 30-outcome minimum; ambiguous bars count as losses |
+| ✅ | P6-T5 | `learning` | Stockify source scoring | Every call counts, untriggered included |
+| ✅ | P6-T6 | `learning` | Lessons and experiment proposals (never auto-applied) | Saved only; paper approval needs a validation pass |
+| ✅ | P6-T7 | `memory` | Backup and restore | Online backup with sha256 manifest; current DB kept aside on restore |
+| ✅ | P6-T8 | `memory` | Crash and restart recovery test | Crash mid-session rolls back; rerun reconciles |
 
 ## Phase 7 — Dashboard backtests & ops (0/9)
 
@@ -127,9 +127,9 @@ Legend: ✅ done · 🔄 in progress · ⛔ blocked · ⬜ not started
 | `docs` | 5 | 6 |
 | `execution` | 4 | 6 |
 | `ingestion` | 2 | 2 |
-| `learning` | 0 | 4 |
+| `learning` | 4 | 4 |
 | `market` | 4 | 4 |
-| `memory` | 2 | 5 |
+| `memory` | 5 | 5 |
 | `ops` | 0 | 4 |
 | `portfolio` | 1 | 1 |
 | `reports` | 0 | 1 |
