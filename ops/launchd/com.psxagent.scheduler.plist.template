@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.psxagent.scheduler</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>__REPO__/.venv/bin/psx-agent</string>
+    <string>scheduler</string>
+    <string>tick</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict><key>PSX_AGENT_HOME</key><string>__HOME__</string></dict>
+  <key>WorkingDirectory</key><string>__REPO__</string>
+  <key>StartInterval</key><integer>900</integer>
+  <key>RunAtLoad</key><true/>
+  <key>StandardOutPath</key><string>__HOME__/logs/scheduler.log</string>
+  <key>StandardErrorPath</key><string>__HOME__/logs/scheduler.log</string>
+  <key>ProcessType</key><string>Background</string>
+</dict>
+</plist>

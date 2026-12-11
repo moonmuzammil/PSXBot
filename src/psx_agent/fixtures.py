@@ -34,6 +34,7 @@ def trading_days(start: date, n: int) -> list[date]:
 def generate(out_dir: Path, sessions: int = 500, seed: int = 7, start: date = date(2024, 9, 2)) -> dict[str, Path]:
     rng = np.random.default_rng(seed)
     days = trading_days(start, sessions)
+    bonus_i, div_i = (300, 250) if sessions > 300 else (int(sessions * 0.9), int(sessions * 0.75))  # corporate action sessions
     out_dir.mkdir(parents=True, exist_ok=True)
     rows = []
     closes_by_sym: dict[str, np.ndarray] = {}
@@ -45,7 +46,7 @@ def generate(out_dir: Path, sessions: int = 500, seed: int = 7, start: date = da
         rets = drift + rng.normal(0, vol, sessions)
         closes = []
         for i, d in enumerate(days):
-            if sym == "FX_CEMA" and d == days[300]:
+            if sym == "FX_CEMA" and i == bonus_i:
                 price = price / 1.10  # 10% bonus ex-date (matched by corporate action file)
             o = price * (1 + rng.normal(0, vol / 3))
             c = price * (1 + rets[i])
@@ -99,8 +100,8 @@ def generate(out_dir: Path, sessions: int = 500, seed: int = 7, start: date = da
     with p.open("w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["symbol", "ex_date", "type", "ratio", "amount_pkr", "subscription_price_pkr", "announced_date"])
-        w.writerow(["FX_CEMA", days[300].isoformat(), "BONUS", "0.10", "", "", days[280].isoformat()])
-        w.writerow(["FX_FERTA", days[250].isoformat(), "DIVIDEND", "", "3.50", "", days[230].isoformat()])
+        w.writerow(["FX_CEMA", days[bonus_i].isoformat(), "BONUS", "0.10", "", "", days[bonus_i - 20].isoformat()])
+        w.writerow(["FX_FERTA", days[div_i].isoformat(), "DIVIDEND", "", "3.50", "", days[div_i - 20].isoformat()])
     paths["corporate_actions"] = p
 
     # synthetic quarterly fundamentals (long format), published 45 days after period end

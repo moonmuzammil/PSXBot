@@ -19,7 +19,7 @@ def _as_of(app, args) -> date:
     if getattr(args, "date", None):
         return parse_date(args.date)
     latest = app.db.scalar("SELECT MAX(session_date) FROM market_bars")
-    return date.fromisoformat(latest) if latest else app.clock.today()
+    return date.fromisoformat(latest) if latest else app.clock.today_pkt()
 
 
 def cmd_learn(args) -> int:

@@ -2,7 +2,7 @@
 
 Generated from `docs/progress.csv` by `scripts/render_progress.py`. Live view: the PSX Bot build progress dashboard.
 
-**MVP (Phases 1–7):** 48/58 tasks done (83%). **All tasks:** 48/61.
+**MVP (Phases 1–7):** 56/58 tasks done (97%). **All tasks:** 56/61.
 
 Legend: ✅ done · 🔄 in progress · ⛔ blocked · ⬜ not started
 
@@ -85,19 +85,19 @@ Legend: ✅ done · 🔄 in progress · ⛔ blocked · ⬜ not started
 | ✅ | P6-T7 | `memory` | Backup and restore | Online backup with sha256 manifest; current DB kept aside on restore |
 | ✅ | P6-T8 | `memory` | Crash and restart recovery test | Crash mid-session rolls back; rerun reconciles |
 
-## Phase 7 — Dashboard backtests & ops (0/9)
+## Phase 7 — Dashboard backtests & ops (8/9)
 
 | | Task | Module | Title | Note |
 |---|---|---|---|---|
-| ⬜ | P7-T1 | `backtest` | Backtest engine |  |
-| ⬜ | P7-T2 | `backtest` | Train / validation / holdout and walk-forward |  |
-| ⬜ | P7-T3 | `backtest` | Baselines and cost stress |  |
-| ⬜ | P7-T4 | `reports` | Daily and weekly reports |  |
-| ⬜ | P7-T5 | `scheduler` | Scheduler and launchd template |  |
-| ⬜ | P7-T6 | `ui` | Streamlit dashboard |  |
-| ⬜ | P7-T7 | `ops` | Setup, start, stop, backup scripts and runbook |  |
-| ⬜ | P7-T8 | `ops` | End-to-end paper demo and restore test |  |
-| ⬜ | P7-T9 | `ops` | Install and verify on the Mac |  |
+| ✅ | P7-T1 | `backtest` | Backtest engine | Scratch-copy replay, cached point-in-time features, data and result hashes |
+| ✅ | P7-T2 | `backtest` | Train / validation / holdout and walk-forward | Holdout runs once per config, logged |
+| ✅ | P7-T3 | `backtest` | Baselines and cost stress | Cash, index buy-and-hold, no-trade; costs x1.5 and x2 |
+| ✅ | P7-T4 | `reports` | Daily and weekly reports | Markdown + CSV in reports/ |
+| ✅ | P7-T5 | `scheduler` | Scheduler and launchd template | Idempotent jobs, catch-up, heartbeat; launchd template not auto-installed |
+| ✅ | P7-T6 | `ui` | Streamlit dashboard | 10 screens on 127.0.0.1, paper banner |
+| ✅ | P7-T7 | `ops` | Setup, start, stop, backup scripts and runbook | scripts/*.sh and docs/operations-runbook.md |
+| ✅ | P7-T8 | `ops` | End-to-end paper demo and restore test | Scheduled demo days, backup, restore |
+| ⛔ | P7-T9 | `ops` | Install and verify on the Mac | Needs the PSX Bot folder connected on the Mac |
 
 ## Phase 8 — Forward paper validation (0/1)
 
@@ -121,7 +121,7 @@ Legend: ✅ done · 🔄 in progress · ⛔ blocked · ⬜ not started
 
 | Module | Done | Total |
 |---|---:|---:|
-| `backtest` | 0 | 3 |
+| `backtest` | 3 | 3 |
 | `cli` | 4 | 4 |
 | `core` | 2 | 2 |
 | `docs` | 5 | 6 |
@@ -130,13 +130,13 @@ Legend: ✅ done · 🔄 in progress · ⛔ blocked · ⬜ not started
 | `learning` | 4 | 4 |
 | `market` | 4 | 4 |
 | `memory` | 5 | 5 |
-| `ops` | 0 | 4 |
+| `ops` | 2 | 4 |
 | `portfolio` | 1 | 1 |
-| `reports` | 0 | 1 |
+| `reports` | 1 | 1 |
 | `research` | 5 | 5 |
 | `risk` | 4 | 4 |
-| `scheduler` | 0 | 1 |
+| `scheduler` | 1 | 1 |
 | `shariah` | 1 | 1 |
 | `stockify` | 5 | 5 |
 | `strategies` | 2 | 2 |
-| `ui` | 0 | 1 |
+| `ui` | 1 | 1 |

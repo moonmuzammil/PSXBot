@@ -48,15 +48,15 @@ P6-T5,6,Memory & learning,learning,Stockify source scoring,Done,"Every call coun
 P6-T6,6,Memory & learning,learning,Lessons and experiment proposals (never auto-applied),Done,Saved only; paper approval needs a validation pass
 P6-T7,6,Memory & learning,memory,Backup and restore,Done,Online backup with sha256 manifest; current DB kept aside on restore
 P6-T8,6,Memory & learning,memory,Crash and restart recovery test,Done,Crash mid-session rolls back; rerun reconciles
-P7-T1,7,Dashboard backtests & ops,backtest,Backtest engine,Not started,
-P7-T2,7,Dashboard backtests & ops,backtest,Train / validation / holdout and walk-forward,Not started,
-P7-T3,7,Dashboard backtests & ops,backtest,Baselines and cost stress,Not started,
-P7-T4,7,Dashboard backtests & ops,reports,Daily and weekly reports,Not started,
-P7-T5,7,Dashboard backtests & ops,scheduler,Scheduler and launchd template,Not started,
-P7-T6,7,Dashboard backtests & ops,ui,Streamlit dashboard,Not started,
-P7-T7,7,Dashboard backtests & ops,ops,"Setup, start, stop, backup scripts and runbook",Not started,
-P7-T8,7,Dashboard backtests & ops,ops,End-to-end paper demo and restore test,Not started,
-P7-T9,7,Dashboard backtests & ops,ops,Install and verify on the Mac,Not started,
+P7-T1,7,Dashboard backtests & ops,backtest,Backtest engine,Done,"Scratch-copy replay, cached point-in-time features, data and result hashes"
+P7-T2,7,Dashboard backtests & ops,backtest,Train / validation / holdout and walk-forward,Done,"Holdout runs once per config, logged"
+P7-T3,7,Dashboard backtests & ops,backtest,Baselines and cost stress,Done,"Cash, index buy-and-hold, no-trade; costs x1.5 and x2"
+P7-T4,7,Dashboard backtests & ops,reports,Daily and weekly reports,Done,Markdown + CSV in reports/
+P7-T5,7,Dashboard backtests & ops,scheduler,Scheduler and launchd template,Done,"Idempotent jobs, catch-up, heartbeat; launchd template not auto-installed"
+P7-T6,7,Dashboard backtests & ops,ui,Streamlit dashboard,Done,"10 screens on 127.0.0.1, paper banner"
+P7-T7,7,Dashboard backtests & ops,ops,"Setup, start, stop, backup scripts and runbook",Done,scripts/*.sh and docs/operations-runbook.md
+P7-T8,7,Dashboard backtests & ops,ops,End-to-end paper demo and restore test,Done,"Scheduled demo days, backup, restore"
+P7-T9,7,Dashboard backtests & ops,ops,Install and verify on the Mac,Blocked,Needs the PSX Bot folder connected on the Mac
 P8-T1,8,Forward paper validation,ops,Run 30–60+ sessions of paper trading,Blocked,Needs MVP and daily price files
 P9-T1,9,Broker integration,execution,Confirm MMK / StockIntel API eligibility,Blocked,Needs written broker confirmation
 P10-T1,10,Live pilot,execution,Owner-approved limited live pilot,Blocked,Needs every live activation checklist item
