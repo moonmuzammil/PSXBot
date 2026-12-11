@@ -1,0 +1,28 @@
+# Decisions, approvals and open blockers
+
+## Decision log
+
+| ID | Date | Decision | By | Notes |
+|---|---|---|---|---|
+| D-001 | 2026-12-11 | Build MVP Phases 1–7 now; live execution stays disabled | Owner | "can we build the rest of things for now?" |
+| D-002 | 2026-12-11 | Organise plan by modules, phases and tasks | Owner | See `implementation-plan.md` |
+| D-003 | 2026-12-11 | Development uses synthetic fixtures (`FIXTURE_` tickers) until owner supplies real files | Engineering | Fixtures always labelled synthetic |
+| D-004 | 2026-12-11 | No live adapter module exists in the codebase during MVP | Engineering | Enforced by `test_live_lockout.py` |
+
+## Open decisions (owner)
+
+| ID | Question | Proposed default | Blocking? |
+|---|---|---|---|
+| O-1 | How do PSX prices get in? | Owner downloads PSX historical/daily files and drops them in `local_data/inbox/` | Not for development; yes for real research |
+| O-2 | Shariah eligibility list | Owner supplies current official list file | Same as O-1 |
+| O-3 | Risk limits for paper | Spec §7.2 defaults | No |
+| O-4 | MMK fee schedule | Placeholder, flagged UNVERIFIED | No (affects realism) |
+| O-5 | Sample Stockify messages | Synthetic formats | No (affects parser accuracy) |
+| O-6 | Code location on Mac | Connect a folder such as `~/Projects/PSX Bot` | Needed to run on the Mac |
+
+## External blockers (live trading only)
+
+- MMK / StockIntel API eligibility (spec §4.1, §18)
+- Algorithmic trading obligations (PSX/SECP)
+- Shariah adviser confirmation on mechanism, settlement, intraday
+- Entitled live feed

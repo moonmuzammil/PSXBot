@@ -1,0 +1,12 @@
+local_data/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+.env
+*.db
+*.db-wal
+*.db-shm
+backups/
