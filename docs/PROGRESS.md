@@ -2,7 +2,7 @@
 
 Generated from `docs/progress.csv` by `scripts/render_progress.py`. Live view: the PSX Bot build progress dashboard.
 
-**MVP (Phases 1–7):** 22/58 tasks done (38%). **All tasks:** 22/61.
+**MVP (Phases 1–7):** 31/58 tasks done (53%). **All tasks:** 31/61.
 
 Legend: ✅ done · 🔄 in progress · ⛔ blocked · ⬜ not started
 
@@ -43,19 +43,19 @@ Legend: ✅ done · 🔄 in progress · ⛔ blocked · ⬜ not started
 | ✅ | P3-T5 | `stockify` | News items with materiality and rumour flag |  |
 | ✅ | P3-T6 | `cli` | Owner confirmation of uncertain fields |  |
 
-## Phase 4 — Research & strategy (0/9)
+## Phase 4 — Research & strategy (9/9)
 
 | | Task | Module | Title | Note |
 |---|---|---|---|---|
-| ⬜ | P4-T1 | `research` | Indicators: SMA, EMA, RSI, MACD, ATR, volume, S/R |  |
-| ⬜ | P4-T2 | `research` | Point-in-time data access (no lookahead) |  |
-| ⬜ | P4-T3 | `market` | Eligible and liquid universe |  |
-| ⬜ | P4-T4 | `research` | Market regime detection |  |
-| ⬜ | P4-T5 | `research` | Fundamentals facts import |  |
-| ⬜ | P4-T6 | `strategies` | Strategies v1 (pullback, breakout, medium-term, Stockify eval, no-trade) |  |
-| ⬜ | P4-T7 | `strategies` | Decision records with evidence and reason codes |  |
-| ⬜ | P4-T8 | `research` | Optional local LLM summaries with fallback |  |
-| ⬜ | P4-T9 | `cli` | CLI: research, decide |  |
+| ✅ | P4-T1 | `research` | Indicators: SMA, EMA, RSI, MACD, ATR, volume, S/R |  |
+| ✅ | P4-T2 | `research` | Point-in-time data access (no lookahead) |  |
+| ✅ | P4-T3 | `market` | Eligible and liquid universe |  |
+| ✅ | P4-T4 | `research` | Market regime detection |  |
+| ✅ | P4-T5 | `research` | Fundamentals facts import |  |
+| ✅ | P4-T6 | `strategies` | Strategies v1 (pullback, breakout, medium-term, Stockify eval, no-trade) | Parameters are hypotheses, versioned in defaults/strategies |
+| ✅ | P4-T7 | `strategies` | Decision records with evidence and reason codes |  |
+| ✅ | P4-T8 | `research` | Optional local LLM summaries with fallback | Ollama on loopback, off by default; deterministic fallback |
+| ✅ | P4-T9 | `cli` | CLI: research, decide |  |
 
 ## Phase 5 — Risk & paper execution (0/10)
 
@@ -122,21 +122,21 @@ Legend: ✅ done · 🔄 in progress · ⛔ blocked · ⬜ not started
 | Module | Done | Total |
 |---|---:|---:|
 | `backtest` | 0 | 3 |
-| `cli` | 2 | 4 |
+| `cli` | 3 | 4 |
 | `core` | 2 | 2 |
 | `docs` | 5 | 6 |
 | `execution` | 0 | 6 |
 | `ingestion` | 2 | 2 |
 | `learning` | 0 | 4 |
-| `market` | 3 | 4 |
+| `market` | 4 | 4 |
 | `memory` | 2 | 5 |
 | `ops` | 0 | 4 |
 | `portfolio` | 0 | 1 |
 | `reports` | 0 | 1 |
-| `research` | 0 | 5 |
+| `research` | 5 | 5 |
 | `risk` | 0 | 4 |
 | `scheduler` | 0 | 1 |
 | `shariah` | 1 | 1 |
 | `stockify` | 5 | 5 |
-| `strategies` | 0 | 2 |
+| `strategies` | 2 | 2 |
 | `ui` | 0 | 1 |

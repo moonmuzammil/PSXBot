@@ -108,3 +108,16 @@ def import_calendar_file(app: App, path: Path, source_id: str = "owner_calendar"
         cal = load_calendar_into_db(db, tomllib.loads(text))
     return ImportReport("calendar", source_id, ev.event_id, not ev.is_new,
                         {"version": cal.version, "verified": cal.verified, "valid_until": cal.valid_until.isoformat()})
+
+
+def import_fundamentals_file(app: App, path: Path, source_id: str = "owner_fundamentals") -> ImportReport:
+    from ..research.fundamentals import import_fundamentals_csv
+
+    data, text = _read(path)
+    db = app.db
+    with db.tx():
+        ev = store_raw(db, app.settings.raw_dir, source_id, "fundamentals", data, path.name)
+        n, errors = import_fundamentals_csv(db, text, ev.event_id)
+        for e in errors:
+            log_issue(db, ev.event_id, "ERROR", "BAD_FUNDAMENTAL_ROW", e)
+    return ImportReport("fundamentals", source_id, ev.event_id, not ev.is_new, {"rows": n}, errors)

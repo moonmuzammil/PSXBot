@@ -101,6 +101,8 @@ def cmd_import(args) -> int:
         rep = im.import_shariah_file(app, path, args.list_name, eff, **kw)
     elif args.kind == "actions":
         rep = im.import_corporate_actions_file(app, path, **kw)
+    elif args.kind == "fundamentals":
+        rep = im.import_fundamentals_file(app, path, **kw)
     elif args.kind == "calendar":
         rep = im.import_calendar_file(app, path, **kw)
     else:  # pragma: no cover
@@ -159,7 +161,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.set_defaults(fn=cmd_sources)
 
     s = sub.add_parser("import", help="import a file")
-    s.add_argument("kind", choices=["bars", "instruments", "shariah", "actions", "calendar"])
+    s.add_argument("kind", choices=["bars", "instruments", "shariah", "actions", "fundamentals", "calendar"])
     s.add_argument("file")
     s.add_argument("--source", help="source id (defaults per kind)")
     s.add_argument("--symbol", help="symbol for single-symbol price files")

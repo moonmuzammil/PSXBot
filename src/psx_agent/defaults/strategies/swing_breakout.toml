@@ -1,0 +1,11 @@
+id = "swing-breakout"
+version = "1"
+bucket = "SWING"
+horizon_sessions = 10
+[params]
+min_rel_volume = 1.5
+min_range_pos = 0.7         # close in top 30% of the day's range
+max_extension_atr = 1.5     # close no more than 1.5 ATR above the breakout level
+atr_stop_mult = 1.0         # stop = breakout level - 1 ATR
+reward_risk = 2.5
+entry_band = 0.01

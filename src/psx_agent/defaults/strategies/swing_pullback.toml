@@ -1,0 +1,13 @@
+# Hypothesis, not a validated edge. Parameters are versioned; changes need a new version.
+id = "swing-pullback"
+version = "1"
+bucket = "SWING"
+horizon_sessions = 15
+[params]
+max_above_ema20 = 0.03      # close at most 3% above EMA20
+rsi_low = 38
+rsi_high = 55
+prior_rsi_min = 60          # momentum existed in the last 10 sessions
+atr_stop_mult = 2.0
+reward_risk = 2.5           # target distance as a multiple of planned risk (before costs)
+entry_band = 0.01           # limit range: [close*(1-band), close]

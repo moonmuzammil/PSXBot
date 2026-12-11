@@ -1,0 +1,5 @@
+id = "no-trade-baseline"
+version = "1"
+bucket = "CASH"
+horizon_sessions = 0
+[params]

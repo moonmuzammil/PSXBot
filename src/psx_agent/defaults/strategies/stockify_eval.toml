@@ -1,0 +1,8 @@
+id = "stockify-eval"
+version = "1"
+bucket = "SWING"
+horizon_sessions = 15
+[params]
+max_above_entry = 0.02      # current close may be at most 2% above the call's entry high
+require_above_sma50 = true
+max_rsi = 75

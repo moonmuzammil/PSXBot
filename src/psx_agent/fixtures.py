@@ -102,6 +102,28 @@ def generate(out_dir: Path, sessions: int = 500, seed: int = 7, start: date = da
         w.writerow(["FX_CEMA", days[300].isoformat(), "BONUS", "0.10", "", "", days[280].isoformat()])
         w.writerow(["FX_FERTA", days[250].isoformat(), "DIVIDEND", "", "3.50", "", days[230].isoformat()])
     paths["corporate_actions"] = p
+
+    # synthetic quarterly fundamentals (long format), published 45 days after period end
+    p = out_dir / "fixture_fundamentals.csv"
+    quality = {"FX_CEMA": 1.0, "FX_FERTA": 1.0, "FX_TECHA": 1.0, "FX_OILA": -1.0, "FX_BANKA": 0.2}
+    with p.open("w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["symbol", "period_end", "metric", "value", "published_date"])
+        for s, q in quality.items():
+            eps = 5.0
+            for yr in (2023, 2024, 2025, 2026):
+                for qe in ("03-31", "06-30", "09-30", "12-31"):
+                    pe = date.fromisoformat(f"{yr}-{qe}")
+                    pub = pe + timedelta(days=45)
+                    if pub > days[-1]:
+                        continue
+                    eps = eps * (1 + 0.03 * q + rng.normal(0, 0.01))
+                    ni = eps * 100e6
+                    for m, v in (("eps", eps), ("net_income", ni), ("operating_cash_flow", ni * (1.1 if q > 0 else 0.4)),
+                                 ("total_debt", 400e6 if q > 0 else 2500e6), ("total_equity", 1500e6),
+                                 ("dividend_per_share", eps * 0.8 if q > 0 else 0)):
+                        w.writerow([s, pe.isoformat(), m, f"{v:.4f}", pub.isoformat()])
+    paths["fundamentals"] = p
     return paths
 
 
@@ -110,6 +132,7 @@ def load_into(app, out_dir: Path | None = None, sessions: int = 500) -> dict[str
     from .ingestion.importers import (
         import_bars_file,
         import_corporate_actions_file,
+        import_fundamentals_file,
         import_instruments_file,
         import_shariah_file,
     )
@@ -121,5 +144,6 @@ def load_into(app, out_dir: Path | None = None, sessions: int = 500) -> dict[str
         import_corporate_actions_file(app, paths["corporate_actions"], source_id="fixture"),
         import_bars_file(app, paths["prices"], source_id="fixture"),
         import_shariah_file(app, paths["shariah"], list_name="FIXTURE_LIST", source_id="fixture"),
+        import_fundamentals_file(app, paths["fundamentals"], source_id="fixture"),
     ]
     return {r.kind: r.summary() for r in reps}
