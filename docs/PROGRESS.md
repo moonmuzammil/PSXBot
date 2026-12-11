@@ -2,7 +2,7 @@
 
 Generated from `docs/progress.csv` by `scripts/render_progress.py`. Live view: the PSX Bot build progress dashboard.
 
-**MVP (Phases 1–7):** 31/58 tasks done (53%). **All tasks:** 31/61.
+**MVP (Phases 1–7):** 41/58 tasks done (71%). **All tasks:** 41/61.
 
 Legend: ✅ done · 🔄 in progress · ⛔ blocked · ⬜ not started
 
@@ -57,20 +57,20 @@ Legend: ✅ done · 🔄 in progress · ⛔ blocked · ⬜ not started
 | ✅ | P4-T8 | `research` | Optional local LLM summaries with fallback | Ollama on loopback, off by default; deterministic fallback |
 | ✅ | P4-T9 | `cli` | CLI: research, decide |  |
 
-## Phase 5 — Risk & paper execution (0/10)
+## Phase 5 — Risk & paper execution (10/10)
 
 | | Task | Module | Title | Note |
 |---|---|---|---|---|
-| ⬜ | P5-T1 | `risk` | Fee and cost model |  |
-| ⬜ | P5-T2 | `risk` | Position sizing (whole lots; never rounds up) |  |
-| ⬜ | P5-T3 | `portfolio` | Cash ledger, positions, settlement, equity |  |
-| ⬜ | P5-T4 | `risk` | Independent hard guard with reason codes |  |
-| ⬜ | P5-T5 | `risk` | Persistent loss halts |  |
-| ⬜ | P5-T6 | `execution` | Execution interface and order state machine |  |
-| ⬜ | P5-T7 | `execution` | Paper broker with conservative fills |  |
-| ⬜ | P5-T8 | `execution` | Manual ticket workflow for Trade-Flair |  |
-| ⬜ | P5-T9 | `execution` | Live trading lockout (tested) |  |
-| ⬜ | P5-T10 | `cli` | Kill switch |  |
+| ✅ | P5-T1 | `risk` | Fee and cost model | Placeholder schedule flagged UNVERIFIED |
+| ✅ | P5-T2 | `risk` | Position sizing (whole lots; never rounds up) |  |
+| ✅ | P5-T3 | `portfolio` | Cash ledger, positions, settlement, equity | Settlement T+2 (unverified); possession enforced |
+| ✅ | P5-T4 | `risk` | Independent hard guard with reason codes |  |
+| ✅ | P5-T5 | `risk` | Persistent loss halts |  |
+| ✅ | P5-T6 | `execution` | Execution interface and order state machine |  |
+| ✅ | P5-T7 | `execution` | Paper broker with conservative fills | Daily bars; stop wins when both touched; partial fills |
+| ✅ | P5-T8 | `execution` | Manual ticket workflow for Trade-Flair |  |
+| ✅ | P5-T9 | `execution` | Live trading lockout (tested) |  |
+| ✅ | P5-T10 | `cli` | Kill switch |  |
 
 ## Phase 6 — Memory & learning (1/8)
 
@@ -122,19 +122,19 @@ Legend: ✅ done · 🔄 in progress · ⛔ blocked · ⬜ not started
 | Module | Done | Total |
 |---|---:|---:|
 | `backtest` | 0 | 3 |
-| `cli` | 3 | 4 |
+| `cli` | 4 | 4 |
 | `core` | 2 | 2 |
 | `docs` | 5 | 6 |
-| `execution` | 0 | 6 |
+| `execution` | 4 | 6 |
 | `ingestion` | 2 | 2 |
 | `learning` | 0 | 4 |
 | `market` | 4 | 4 |
 | `memory` | 2 | 5 |
 | `ops` | 0 | 4 |
-| `portfolio` | 0 | 1 |
+| `portfolio` | 1 | 1 |
 | `reports` | 0 | 1 |
 | `research` | 5 | 5 |
-| `risk` | 0 | 4 |
+| `risk` | 4 | 4 |
 | `scheduler` | 0 | 1 |
 | `shariah` | 1 | 1 |
 | `stockify` | 5 | 5 |

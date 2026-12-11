@@ -30,16 +30,16 @@ P4-T6,4,Research & strategy,strategies,"Strategies v1 (pullback, breakout, mediu
 P4-T7,4,Research & strategy,strategies,Decision records with evidence and reason codes,Done,
 P4-T8,4,Research & strategy,research,Optional local LLM summaries with fallback,Done,"Ollama on loopback, off by default; deterministic fallback"
 P4-T9,4,Research & strategy,cli,"CLI: research, decide",Done,
-P5-T1,5,Risk & paper execution,risk,Fee and cost model,Not started,
-P5-T2,5,Risk & paper execution,risk,Position sizing (whole lots; never rounds up),Not started,
-P5-T3,5,Risk & paper execution,portfolio,"Cash ledger, positions, settlement, equity",Not started,
-P5-T4,5,Risk & paper execution,risk,Independent hard guard with reason codes,Not started,
-P5-T5,5,Risk & paper execution,risk,Persistent loss halts,Not started,
-P5-T6,5,Risk & paper execution,execution,Execution interface and order state machine,Not started,
-P5-T7,5,Risk & paper execution,execution,Paper broker with conservative fills,Not started,
-P5-T8,5,Risk & paper execution,execution,Manual ticket workflow for Trade-Flair,Not started,
-P5-T9,5,Risk & paper execution,execution,Live trading lockout (tested),Not started,
-P5-T10,5,Risk & paper execution,cli,Kill switch,Not started,
+P5-T1,5,Risk & paper execution,risk,Fee and cost model,Done,Placeholder schedule flagged UNVERIFIED
+P5-T2,5,Risk & paper execution,risk,Position sizing (whole lots; never rounds up),Done,
+P5-T3,5,Risk & paper execution,portfolio,"Cash ledger, positions, settlement, equity",Done,Settlement T+2 (unverified); possession enforced
+P5-T4,5,Risk & paper execution,risk,Independent hard guard with reason codes,Done,
+P5-T5,5,Risk & paper execution,risk,Persistent loss halts,Done,
+P5-T6,5,Risk & paper execution,execution,Execution interface and order state machine,Done,
+P5-T7,5,Risk & paper execution,execution,Paper broker with conservative fills,Done,Daily bars; stop wins when both touched; partial fills
+P5-T8,5,Risk & paper execution,execution,Manual ticket workflow for Trade-Flair,Done,
+P5-T9,5,Risk & paper execution,execution,Live trading lockout (tested),Done,
+P5-T10,5,Risk & paper execution,cli,Kill switch,Done,
 P6-T1,6,Memory & learning,memory,Full-text search over research and decisions,Done,Built early for the Stockify inbox
 P6-T2,6,Memory & learning,memory,Pinned policy and context packets,Not started,
 P6-T3,6,Memory & learning,learning,Outcome labelling,Not started,
