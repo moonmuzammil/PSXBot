@@ -6,7 +6,7 @@
 |---|---|---|---|---|
 | D-001 | 2026-12-11 | Build MVP Phases 1–7 now; live execution stays disabled | Owner | "can we build the rest of things for now?" |
 | D-002 | 2026-12-11 | Organise plan by modules, phases and tasks | Owner | See `implementation-plan.md` |
-| D-003 | 2026-12-11 | Development uses synthetic fixtures (`FIXTURE_` tickers) until owner supplies real files | Engineering | Fixtures always labelled synthetic |
+| D-003 | 2026-12-11 | Development uses synthetic fixtures (`FX_*` tickers) until owner supplies real files | Engineering | Fixtures always labelled synthetic |
 | D-004 | 2026-12-11 | No live adapter module exists in the codebase during MVP | Engineering | Enforced by `test_live_lockout.py` |
 
 ## Open decisions (owner)

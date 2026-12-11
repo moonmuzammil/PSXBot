@@ -1,0 +1,28 @@
+# Default settings. Override in <home>/config.toml. Values here are SAFE PAPER DEFAULTS.
+[app]
+mode = "PAPER"                 # RESEARCH_ONLY | PAPER | MANUAL. Live modes cannot be enabled.
+timezone = "Asia/Karachi"
+ui_host = "127.0.0.1"          # loopback only
+ui_port = 8501
+
+[portfolio]
+initial_capital_pkr = "10000"  # paper starting cash; real balance is never assumed
+settlement_days = 2            # UNVERIFIED: confirm PSX/MMK settlement cycle
+lot_size_default = 1           # UNVERIFIED: confirm board lot rules
+tick_size_pkr = "0.01"         # UNVERIFIED: confirm tick rules
+
+[allocation]                   # paper-test baseline (spec §6.1), budgets not targets
+swing_pct = 50
+medium_pct = 30
+cash_reserve_pct = 20
+
+[universe]
+min_avg_daily_value_pkr = "2000000"   # 20-session average traded value floor
+min_history_sessions = 60
+max_data_age_sessions = 3
+
+[llm]
+enabled = false
+provider = "ollama"
+model = "llama3.1:8b"
+endpoint = "http://127.0.0.1:11434"
