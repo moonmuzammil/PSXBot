@@ -35,9 +35,9 @@ def now_iso() -> str:
 
 
 def parse_date(value: str) -> date:
-    """Parse common PSX date formats: 2026-12-11, 11-Dec-2026, 11/12/2026 (d/m/y), Dec 11, 2026."""
+    """Parse common PSX date formats: 2026-12-11, 11-Dec-2026, 14DEC2026 (PSX closing files), 11/12/2026 (d/m/y), Dec 11, 2026."""
     v = value.strip()
-    for f in ("%Y-%m-%d", "%d-%b-%Y", "%d-%b-%y", "%d/%m/%Y", "%b %d, %Y", "%d %b %Y", "%Y/%m/%d"):
+    for f in ("%Y-%m-%d", "%d-%b-%Y", "%d-%b-%y", "%d%b%Y", "%d%b%y", "%d/%m/%Y", "%b %d, %Y", "%d %b %Y", "%Y/%m/%d"):
         try:
             return datetime.strptime(v, f).date()
         except ValueError:

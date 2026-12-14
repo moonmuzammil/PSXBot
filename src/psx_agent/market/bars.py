@@ -52,21 +52,28 @@ def _pick(cols: dict[str, str], key: str) -> str | None:
 def parse_bars(text: str, default_symbol: str | None = None, today: date | None = None) -> ParseResult:
     """Parse a generic CSV (headers) or PSX pipe-delimited closing-rate file.
 
-    PSX pipe format assumed (verify against your downloaded file):
+    PSX pipe format (Market Summary (Closing) file from the PSX data portal, checked on a real 14DEC2026 file):
     DATE|SYMBOL|SECTOR_CODE|COMPANY|OPEN|HIGH|LOW|CLOSE|VOLUME|LDCP
+    Futures contracts (symbols with a month suffix such as OGDC-DEC) are skipped: the bot trades the ready market only.
     """
     res = ParseResult()
     first = next((ln for ln in text.splitlines() if ln.strip()), "")
     if first.count("|") >= 5:
         rows = []
+        skipped_futures = 0
         for i, ln in enumerate(text.splitlines(), start=1):
             parts = [p.strip() for p in ln.split("|")]
             if len(parts) < 9 or not parts[1]:
                 if ln.strip():
                     res.issues.append(("WARN", "UNPARSEABLE_LINE", ln[:80], None, str(i)))
                 continue
+            if "-" in parts[1]:
+                skipped_futures += 1
+                continue
             rows.append((str(i), dict(date=parts[0], symbol=parts[1], open=parts[4], high=parts[5], low=parts[6],
                                       close=parts[7], volume=parts[8])))
+        if skipped_futures:
+            res.issues.append(("INFO", "FUTURES_SKIPPED", f"{skipped_futures} futures rows skipped (ready market only)", None, "-"))
     else:
         reader = csv.DictReader(io.StringIO(text))
         cols = {c.lower().strip(): c for c in (reader.fieldnames or [])}

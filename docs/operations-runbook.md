@@ -16,7 +16,7 @@ Set `PSX_AGENT_HOME` to keep data somewhere else (for example an encrypted volum
 
 ## Daily routine (after the close)
 
-1. Download the day's closing prices yourself and drop the file into `local_data/inbox/prices/`.
+1. Download **Market Summary (Closing) – ZIP** from the PSX data portal (Daily Downloads) and drop the ZIP, unopened, into `local_data/inbox/prices/`.
    Stockify exports go into `inbox/stockify/`, news-channel exports into `inbox/news/`.
 2. The scheduler (or `psx-agent scheduler tick`) imports the files, runs the paper session, labels outcomes,
    updates lessons, writes `reports/daily/<date>.md` and takes a backup. Missed days are caught up in order.
