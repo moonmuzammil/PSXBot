@@ -48,8 +48,35 @@ def _read(path: Path) -> tuple[bytes, str]:
     raise ValueError(f"{path} is not text")
 
 
+def _zip_texts(data: bytes) -> list[str]:
+    """Text members of a ZIP (PSX's Market Summary download is a ZIP holding one pipe-delimited file)."""
+    import io
+    import zipfile
+
+    out = []
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        for info in z.infolist():
+            if info.is_dir() or info.file_size > 50_000_000 or info.filename.startswith(("__MACOSX", ".")):
+                continue
+            raw = z.read(info)
+            for enc in ("utf-8-sig", "cp1252"):
+                try:
+                    out.append(raw.decode(enc))
+                    break
+                except UnicodeDecodeError:
+                    continue
+    if not out:
+        raise ValueError("the ZIP holds no readable text file")
+    return out
+
+
 def import_bars_file(app: App, path: Path, source_id: str = "owner_psx_prices", symbol: str | None = None) -> ImportReport:
-    data, text = _read(path)
+    if path.suffix.lower() == ".zip":
+        data = path.read_bytes()
+        texts = _zip_texts(data)
+        text = "\n".join(t.strip("\n") for t in texts)
+    else:
+        data, text = _read(path)
     db = app.db
     with db.tx():
         ev = store_raw(db, app.settings.raw_dir, source_id, "bars", data, path.name)

@@ -69,3 +69,31 @@ def test_bonus_adjustment_is_point_in_time(app, tmp_path):
     assert round(adj["volume"].iloc[0]) == 110
     pit = adjusted_bars(app.db, "ABC", as_of=date(2026, 12, 1))
     assert pit["close"].iloc[0] == 110.0  # action not yet known
+
+
+def test_psx_market_summary_zip(app, tmp_path):
+    import io
+    import zipfile
+
+    from psx_agent.ingestion.importers import import_bars_file
+    from psx_agent.ingestion.sources import enable_source
+
+    lines = [
+        "11DEC2026|OGDC|0820|Oil & Gas Dev.Co |230.10|233.50|229.00|232.75|1250000|230.00|",
+        "11DEC2026|HUBC|0813|Hub Power Co. |150.00|152.00|149.50|151.20|800000|149.90|",
+        "11DEC2026|OGDC-DEC|0820|Oil & Gas Dev.Co |231.00|234.00|230.00|233.00|50000|231.00|",
+        "11DEC2026|BADX|0801|Bad Row |10.00|10.50|9.80|11.00|1000|10.00|",
+    ]
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr("2026-12-11.lis", "\n".join(lines) + "\n")
+    p = tmp_path / "2026-12-11.zip"
+    p.write_bytes(buf.getvalue())
+    enable_source(app.db, "owner_psx_prices", "PSX data portal daily downloads, personal use")
+    rep = import_bars_file(app, p)
+    db = app.db
+    assert db.scalar("SELECT COUNT(*) FROM market_bars WHERE session_date='2026-12-11'") == 2
+    assert db.scalar("SELECT close FROM market_bars WHERE symbol='OGDC'") == 23275
+    assert db.scalar("SELECT COUNT(*) FROM market_bars WHERE symbol LIKE '%-%'") == 0
+    assert any("futures rows skipped" in w for w in rep.warnings)
+    assert any("OHLC_INCONSISTENT" in e for e in rep.errors)  # close above high is rejected, not altered
