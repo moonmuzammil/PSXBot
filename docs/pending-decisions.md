@@ -32,7 +32,7 @@ you decide. Non-critical choices I made myself are logged in `docs/decisions.md`
 
 ## Needs you at the Mac (testing paused until you say)
 
-### PD-6. Install and verify on the Mac (P1-T2, P7-T9)
+### PD-6. Install and verify on the Mac (P1-T2, P7-T9) — DONE 2026-12-14
 - Connect the code folder (for example `~/Projects/PSX Bot`), then run `scripts/setup.sh`, `psx-agent demo`,
   `scripts/start.sh`, and optionally `scripts/install_launchd.sh`. Takes about 10 minutes.
 

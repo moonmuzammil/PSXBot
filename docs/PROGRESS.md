@@ -2,16 +2,16 @@
 
 Generated from `docs/progress.csv` by `scripts/render_progress.py`. Live view: the PSX Bot build progress dashboard.
 
-**MVP (Phases 1–7):** 57/60 tasks done (95%). **All tasks:** 57/63.
+**MVP (Phases 1–7):** 59/60 tasks done (98%). **All tasks:** 59/63.
 
 Legend: ✅ done · 🔄 in progress · ⛔ blocked · ⬜ not started
 
-## Phase 1 — Discovery & planning (5/6)
+## Phase 1 — Discovery & planning (6/6)
 
 | | Task | Module | Title | Note |
 |---|---|---|---|---|
 | ✅ | P1-T1 | `docs` | Read spec and inspect project folder |  |
-| 🔄 | P1-T2 | `docs` | Inspect Mac environment | Apple Silicon confirmed; Python/RAM check needs a connected folder |
+| ✅ | P1-T2 | `docs` | Inspect Mac environment | Apple Silicon, macOS 26.6, 32 GB RAM, Python 3.12 via Homebrew |
 | ✅ | P1-T3 | `docs` | Write implementation plan | docs/implementation-plan.md |
 | ✅ | P1-T4 | `docs` | Record decisions and blockers | docs/decisions.md |
 | ✅ | P1-T5 | `docs` | Data-source register | docs/data-sources.md |
@@ -85,7 +85,7 @@ Legend: ✅ done · 🔄 in progress · ⛔ blocked · ⬜ not started
 | ✅ | P6-T7 | `memory` | Backup and restore | Online backup with sha256 manifest; current DB kept aside on restore |
 | ✅ | P6-T8 | `memory` | Crash and restart recovery test | Crash mid-session rolls back; rerun reconciles |
 
-## Phase 7 — Dashboard backtests & ops (9/11)
+## Phase 7 — Dashboard backtests & ops (10/11)
 
 | | Task | Module | Title | Note |
 |---|---|---|---|---|
@@ -97,7 +97,7 @@ Legend: ✅ done · 🔄 in progress · ⛔ blocked · ⬜ not started
 | ✅ | P7-T6 | `ui` | Streamlit dashboard | 10 screens on 127.0.0.1, paper banner |
 | ✅ | P7-T7 | `ops` | Setup, start, stop, backup scripts and runbook | scripts/*.sh and docs/operations-runbook.md |
 | ✅ | P7-T8 | `ops` | End-to-end paper demo and restore test | Scheduled demo days, backup, restore |
-| ⛔ | P7-T9 | `ops` | Install and verify on the Mac | Needs the PSX Bot folder connected on the Mac |
+| ✅ | P7-T9 | `ops` | Install and verify on the Mac | Installed in ~/Documents/Projects/PSXBot; 87 tests pass; dashboard up |
 | ✅ | P7-T10 | `ingestion` | Read Stockify from WhatsApp Desktop (read-only) | Copies the local DB, reads configured chats, same inbox and gates; export fallback |
 | ⛔ | P7-T11 | `ingestion` | Check the WhatsApp reader on the Mac | Needs Full Disk Access and the real chat on the Mac |
 
@@ -126,13 +126,13 @@ Legend: ✅ done · 🔄 in progress · ⛔ blocked · ⬜ not started
 | `backtest` | 3 | 3 |
 | `cli` | 4 | 4 |
 | `core` | 2 | 2 |
-| `docs` | 5 | 6 |
+| `docs` | 6 | 6 |
 | `execution` | 4 | 6 |
 | `ingestion` | 3 | 4 |
 | `learning` | 4 | 4 |
 | `market` | 4 | 4 |
 | `memory` | 5 | 5 |
-| `ops` | 2 | 4 |
+| `ops` | 3 | 4 |
 | `portfolio` | 1 | 1 |
 | `reports` | 1 | 1 |
 | `research` | 5 | 5 |

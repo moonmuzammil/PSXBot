@@ -1,6 +1,6 @@
 task_id,phase,phase_name,module,title,status,note
 P1-T1,1,Discovery & planning,docs,Read spec and inspect project folder,Done,
-P1-T2,1,Discovery & planning,docs,Inspect Mac environment,In progress,Apple Silicon confirmed; Python/RAM check needs a connected folder
+P1-T2,1,Discovery & planning,docs,Inspect Mac environment,Done,"Apple Silicon, macOS 26.6, 32 GB RAM, Python 3.12 via Homebrew"
 P1-T3,1,Discovery & planning,docs,Write implementation plan,Done,docs/implementation-plan.md
 P1-T4,1,Discovery & planning,docs,Record decisions and blockers,Done,docs/decisions.md
 P1-T5,1,Discovery & planning,docs,Data-source register,Done,docs/data-sources.md
@@ -56,7 +56,7 @@ P7-T5,7,Dashboard backtests & ops,scheduler,Scheduler and launchd template,Done,
 P7-T6,7,Dashboard backtests & ops,ui,Streamlit dashboard,Done,"10 screens on 127.0.0.1, paper banner"
 P7-T7,7,Dashboard backtests & ops,ops,"Setup, start, stop, backup scripts and runbook",Done,scripts/*.sh and docs/operations-runbook.md
 P7-T8,7,Dashboard backtests & ops,ops,End-to-end paper demo and restore test,Done,"Scheduled demo days, backup, restore"
-P7-T9,7,Dashboard backtests & ops,ops,Install and verify on the Mac,Blocked,Needs the PSX Bot folder connected on the Mac
+P7-T9,7,Dashboard backtests & ops,ops,Install and verify on the Mac,Done,Installed in ~/Documents/Projects/PSXBot; 87 tests pass; dashboard up
 P7-T10,7,Dashboard backtests & ops,ingestion,Read Stockify from WhatsApp Desktop (read-only),Done,"Copies the local DB, reads configured chats, same inbox and gates; export fallback"
 P7-T11,7,Dashboard backtests & ops,ingestion,Check the WhatsApp reader on the Mac,Blocked,Needs Full Disk Access and the real chat on the Mac
 P8-T1,8,Forward paper validation,ops,Run 30–60+ sessions of paper trading,Blocked,Needs MVP and daily price files
