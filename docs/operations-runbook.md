@@ -25,6 +25,14 @@ Set `PSX_AGENT_HOME` to keep data somewhere else (for example an encrypted volum
 Files that cannot be imported (for example a source not yet enabled) are moved to `inbox/rejected/<date>/` and
 raise an incident instead of blocking later runs.
 
+## StockIntel Excel exports (optional second price source)
+
+StockIntel support allows price history through the web app's **Export Excel** button only, not through the API.
+In app.stockintel.com go to Market data > Historical Data > Market Summary, pick a date, Preview Data, Export Excel.
+Keep the file name as saved (`MarketSummary_Stocks_YYYY-MM-DD.xlsx`): the date is only in the name. Drop it in
+`inbox/prices` or run `psx-agent import bars <file>`. It is recorded under the `stockintel_exports` source, which
+must be enabled once with a note on what StockIntel allowed. The plan limits exports per day.
+
 ## Stockify from WhatsApp Desktop (automatic, read-only)
 
 The scheduler can read the Stockify chat straight from WhatsApp Desktop's local database on this Mac. It copies

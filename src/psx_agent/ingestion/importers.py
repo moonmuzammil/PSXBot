@@ -71,8 +71,15 @@ def _zip_texts(data: bytes) -> list[str]:
 
 
 def import_bars_file(app: App, path: Path, source_id: str = "owner_psx_prices", symbol: str | None = None) -> ImportReport:
+    from ..market.summary_xlsx import is_xlsx, parse_market_summary_xlsx
+
     data = path.read_bytes()
-    if data[:4] == b"PK\x03\x04":  # a ZIP whatever its name (PSX names its Market Summary download *.lis.Z)
+    xlsx = is_xlsx(data)
+    if xlsx and source_id == "owner_psx_prices":
+        source_id = "stockintel_exports"  # keep StockIntel data separate from PSX files in the lineage
+    if xlsx:  # StockIntel Market Summary export
+        text = ""
+    elif data[:4] == b"PK\x03\x04":  # a ZIP whatever its name (PSX names its Market Summary download *.lis.Z)
         texts = _zip_texts(data)
         text = "\n".join(t.strip("\n") for t in texts)
     else:
@@ -80,7 +87,10 @@ def import_bars_file(app: App, path: Path, source_id: str = "owner_psx_prices", 
     db = app.db
     with db.tx():
         ev = store_raw(db, app.settings.raw_dir, source_id, "bars", data, path.name)
-        res = parse_bars(text, default_symbol=symbol, today=app.clock.today_pkt())
+        if xlsx:
+            res = parse_market_summary_xlsx(data, path.name, db, today=app.clock.today_pkt())
+        else:
+            res = parse_bars(text, default_symbol=symbol, today=app.clock.today_pkt())
         stats = upsert_bars(db, res.bars, ev.event_id, synthetic=is_synthetic(db, source_id))
         rep = ImportReport("bars", source_id, ev.event_id, not ev.is_new, stats)
         for sev, code, detail, sym, row in res.issues:

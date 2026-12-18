@@ -27,6 +27,8 @@ BUILTIN_SOURCES = [
                   "Synthetic data generated locally by this project; not market data."),
     BuiltinSource("owner_psx_prices", "PSX price files downloaded by owner", "file",
                   "personal research, local storage, no redistribution"),
+    BuiltinSource("stockintel_exports", "StockIntel Market Summary Excel exports saved by owner", "file",
+                  "personal research, local storage, no redistribution; Excel button only (StockIntel: no API history)"),
     BuiltinSource("owner_shariah_list", "Official Shariah-compliant list files supplied by owner", "file",
                   "eligibility screening"),
     BuiltinSource("owner_corporate_actions", "Corporate action files supplied by owner", "file",
