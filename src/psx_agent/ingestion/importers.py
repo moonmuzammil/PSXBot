@@ -71,12 +71,12 @@ def _zip_texts(data: bytes) -> list[str]:
 
 
 def import_bars_file(app: App, path: Path, source_id: str = "owner_psx_prices", symbol: str | None = None) -> ImportReport:
-    if path.suffix.lower() == ".zip":
-        data = path.read_bytes()
+    data = path.read_bytes()
+    if data[:4] == b"PK\x03\x04":  # a ZIP whatever its name (PSX names its Market Summary download *.lis.Z)
         texts = _zip_texts(data)
         text = "\n".join(t.strip("\n") for t in texts)
     else:
-        data, text = _read(path)
+        _, text = _read(path)
     db = app.db
     with db.tx():
         ev = store_raw(db, app.settings.raw_dir, source_id, "bars", data, path.name)

@@ -15,11 +15,15 @@ def normalize_symbol(s: str) -> str:
     return s.strip().upper().replace(" ", "")
 
 
-def ensure_instrument(db: Database, symbol: str, synthetic: bool = False, kind: str = "EQUITY") -> None:
+def ensure_instrument(db: Database, symbol: str, synthetic: bool = False, kind: str = "EQUITY",
+                      name: str | None = None, sector: str | None = None) -> None:
+    """Create an instrument the first time it is seen; fill name/sector if still empty. Never overwrites owner data."""
     db.execute(
-        "INSERT OR IGNORE INTO instruments(symbol, kind, status, is_synthetic, updated_at) VALUES (?,?,?,?,?)",
-        (symbol, kind, "ACTIVE", int(synthetic), now_iso()),
+        "INSERT OR IGNORE INTO instruments(symbol, name, sector, kind, status, is_synthetic, updated_at) VALUES (?,?,?,?,?,?,?)",
+        (symbol, name, sector, kind, "ACTIVE", int(synthetic), now_iso()),
     )
+    if name or sector:
+        db.execute("UPDATE instruments SET name=COALESCE(name, ?), sector=COALESCE(sector, ?) WHERE symbol=?", (name, sector, symbol))
 
 
 def upsert_instruments_csv(db: Database, text: str, synthetic: bool = False) -> tuple[int, list[str]]:
