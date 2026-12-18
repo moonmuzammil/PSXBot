@@ -87,7 +87,7 @@ def test_psx_market_summary_zip(app, tmp_path):
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w") as z:
         z.writestr("2026-12-11.lis", "\n".join(lines) + "\n")
-    p = tmp_path / "2026-12-11.zip"
+    p = tmp_path / "2026-12-11.lis.Z"  # PSX's own file name for a ZIP
     p.write_bytes(buf.getvalue())
     enable_source(app.db, "owner_psx_prices", "PSX data portal daily downloads, personal use")
     rep = import_bars_file(app, p)
