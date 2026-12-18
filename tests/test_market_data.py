@@ -107,3 +107,74 @@ def test_psx_market_summary_zip(app, tmp_path):
     assert db.scalar("SELECT COUNT(*) FROM market_bars WHERE symbol LIKE '%-%'") == 0
     assert any("non-equity rows skipped" in w and "sector 36: 2" in w for w in rep.warnings)
     assert any("OHLC_INCONSISTENT" in e for e in rep.errors)  # close above high is rejected, not altered
+
+
+def _xlsx(sheet: str, rows: list[list[str]]) -> bytes:
+    import io
+    import zipfile
+    from xml.sax.saxutils import escape
+
+    def col(i):
+        return chr(65 + i)
+
+    body = "".join(
+        f'<row r="{r + 1}">' + "".join(f'<c r="{col(i)}{r + 1}" t="inlineStr"><is><t>{escape(v)}</t></is></c>' for i, v in enumerate(row) if v != "")
+        + "</row>" for r, row in enumerate(rows))
+    m = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"'
+    rel = 'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"'
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr("[Content_Types].xml", "<Types/>")
+        z.writestr("xl/workbook.xml", f'<workbook {m} {rel}><sheets><sheet name="{sheet}" sheetId="1" r:id="rId1"/></sheets></workbook>')
+        z.writestr("xl/_rels/workbook.xml.rels", '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+                   '<Relationship Id="rId1" Target="worksheets/sheet1.xml" Type="x"/></Relationships>')
+        z.writestr("xl/worksheets/sheet1.xml", f"<worksheet {m}><sheetData>{body}</sheetData></worksheet>")
+    return buf.getvalue()
+
+
+def test_stockintel_market_summary_xlsx(app, tmp_path):
+    from psx_agent.ingestion.importers import import_bars_file
+    from psx_agent.ingestion.sources import enable_source
+    from psx_agent.market.instruments import ensure_instrument
+
+    db = app.db
+    ensure_instrument(db, "OGDC", kind="EQUITY", sector="0820")
+    ensure_instrument(db, "MZNPETF", kind="ETF", sector="0837")
+    rows = [
+        ["Symbol", "Name", "Open", "High", "Low", "Close", "Volume", "Change", "Change (%)"],
+        ["OGDC", "Oil & Gas Development", "230.1", "233.5", "229", "232.75", "1250000", "2.75", "0.0119"],
+        ["MZNPETF", "Meezan Pakistan ETF (ETF)", "15", "15.2", "14.9", "15.1", "90000", "0.1", "0.0066"],
+        ["AIRLINK-JAN", "Air Link Communication", "-", "-", "-", "120", "500", "-", "-"],
+        ["P06GHS180227", "6 Month GHS", "-", "-", "-", "98", "0", "-", "-"],
+        ["CJPL", "New Listing Ltd", "10", "10.5", "9.9", "10.2", "3000", "-", "-"],
+        [],
+        ["Disclaimer: data provided for information only"],
+    ]
+    p = tmp_path / "MarketSummary_Stocks_2026-12-10.xlsx"
+    p.write_bytes(_xlsx("MarketSummary_Stocks_2026-12-10", rows))
+    enable_source(db, "stockintel_exports", "StockIntel support: Excel export allowed for personal use")
+    rep = import_bars_file(app, p)
+    assert rep.source_id == "stockintel_exports"
+    got = {r[0]: r[1] for r in db.all("SELECT symbol, close FROM market_bars WHERE session_date='2026-12-10'")}
+    assert got == {"OGDC": 23275, "MZNPETF": 1510, "CJPL": 1020}
+    kinds = {r[0]: (r[1], r[2]) for r in db.all("SELECT symbol, kind, sector FROM instruments")}
+    assert kinds["OGDC"] == ("EQUITY", "0820") and kinds["MZNPETF"][0] == "ETF"
+    assert kinds["CJPL"] == ("OTHER", "UNCLASSIFIED")   # unknown: never counted as a stock until PSX names it
+    assert any("UNCLASSIFIED_SYMBOLS" in w for w in rep.warnings)
+    assert any("futures" in w for w in rep.warnings) and any("NO_PRICE_SKIPPED" in w for w in rep.warnings)
+    # a later PSX file classifies the new listing
+    ensure_instrument(db, "CJPL", kind="EQUITY", sector="0802")
+    assert db.one("SELECT kind, sector FROM instruments WHERE symbol='CJPL'")[:] == ("EQUITY", "0802")
+
+
+def test_stockintel_xlsx_needs_date_in_name(app, tmp_path):
+    import pytest
+
+    from psx_agent.ingestion.importers import import_bars_file
+    from psx_agent.ingestion.sources import enable_source
+
+    p = tmp_path / "export.xlsx"
+    p.write_bytes(_xlsx("Sheet1", [["Symbol", "Name", "Open", "High", "Low", "Close", "Volume"], ["OGDC", "x", "1", "1", "1", "1", "1"]]))
+    enable_source(app.db, "stockintel_exports", "personal use")
+    with pytest.raises(ValueError, match="file name"):
+        import_bars_file(app, p)

@@ -22,6 +22,9 @@ def ensure_instrument(db: Database, symbol: str, synthetic: bool = False, kind: 
         "INSERT OR IGNORE INTO instruments(symbol, name, sector, kind, status, is_synthetic, updated_at) VALUES (?,?,?,?,?,?,?)",
         (symbol, name, sector, kind, "ACTIVE", int(synthetic), now_iso()),
     )
+    if sector and sector != "UNCLASSIFIED":
+        # a symbol first seen without a sector (StockIntel Excel export) gets its real kind once a PSX file names it
+        db.execute("UPDATE instruments SET kind=?, sector=? WHERE symbol=? AND sector='UNCLASSIFIED'", (kind, sector, symbol))
     if name or sector:
         db.execute("UPDATE instruments SET name=COALESCE(name, ?), sector=COALESCE(sector, ?) WHERE symbol=?", (name, sector, symbol))
 

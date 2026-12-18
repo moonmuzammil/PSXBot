@@ -59,6 +59,7 @@ P7-T8,7,Dashboard backtests & ops,ops,End-to-end paper demo and restore test,Don
 P7-T9,7,Dashboard backtests & ops,ops,Install and verify on the Mac,Done,Installed in ~/Documents/Projects/PSXBot; 87 tests pass; dashboard up
 P7-T10,7,Dashboard backtests & ops,ingestion,Read Stockify from WhatsApp Desktop (read-only),Done,"Copies the local DB, reads configured chats, same inbox and gates; export fallback"
 P7-T11,7,Dashboard backtests & ops,ingestion,Check the WhatsApp reader on the Mac,Blocked,Needs Full Disk Access and the real chat on the Mac
+P7-T12,7,Reports scheduler and ops,ingestion,Import StockIntel Market Summary Excel exports,Done,Date from file name; unknown symbols kept as OTHER until a PSX file classifies them; StockIntel allows Excel only (no API history) and limits exports per day
 P8-T1,8,Forward paper validation,ops,Run 30–60+ sessions of paper trading,Blocked,Needs MVP and daily price files
 P9-T1,9,Broker integration,execution,Confirm MMK / StockIntel API eligibility,Blocked,Needs written broker confirmation
 P10-T1,10,Live pilot,execution,Owner-approved limited live pilot,Blocked,Needs every live activation checklist item

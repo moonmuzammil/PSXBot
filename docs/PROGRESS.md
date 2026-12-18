@@ -2,7 +2,7 @@
 
 Generated from `docs/progress.csv` by `scripts/render_progress.py`. Live view: the PSX Bot build progress dashboard.
 
-**MVP (Phases 1–7):** 59/60 tasks done (98%). **All tasks:** 59/63.
+**MVP (Phases 1–7):** 60/61 tasks done (98%). **All tasks:** 60/64.
 
 Legend: ✅ done · 🔄 in progress · ⛔ blocked · ⬜ not started
 
@@ -101,6 +101,12 @@ Legend: ✅ done · 🔄 in progress · ⛔ blocked · ⬜ not started
 | ✅ | P7-T10 | `ingestion` | Read Stockify from WhatsApp Desktop (read-only) | Copies the local DB, reads configured chats, same inbox and gates; export fallback |
 | ⛔ | P7-T11 | `ingestion` | Check the WhatsApp reader on the Mac | Needs Full Disk Access and the real chat on the Mac |
 
+## Phase 7 — Reports scheduler and ops (1/1)
+
+| | Task | Module | Title | Note |
+|---|---|---|---|---|
+| ✅ | P7-T12 | `ingestion` | Import StockIntel Market Summary Excel exports | Date from file name; unknown symbols kept as OTHER until a PSX file classifies them; StockIntel allows Excel only (no API history) and limits exports per day |
+
 ## Phase 8 — Forward paper validation (0/1)
 
 | | Task | Module | Title | Note |
@@ -128,7 +134,7 @@ Legend: ✅ done · 🔄 in progress · ⛔ blocked · ⬜ not started
 | `core` | 2 | 2 |
 | `docs` | 6 | 6 |
 | `execution` | 4 | 6 |
-| `ingestion` | 3 | 4 |
+| `ingestion` | 4 | 5 |
 | `learning` | 4 | 4 |
 | `market` | 4 | 4 |
 | `memory` | 5 | 5 |
