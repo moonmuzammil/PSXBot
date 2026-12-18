@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import io
 import json
+import re
 from dataclasses import dataclass, field
 from datetime import date
 
@@ -34,6 +35,9 @@ class ParsedBar:
     close: int
     volume: int
     row_ref: str
+    kind: str = "EQUITY"          # instrument kind when first seen (EQUITY | ETF | OTHER)
+    name: str | None = None
+    sector: str | None = None
 
 
 @dataclass
@@ -49,31 +53,51 @@ def _pick(cols: dict[str, str], key: str) -> str | None:
     return None
 
 
+PSX_ETF_SECTORS = {"0837"}
+PSX_OTHER_SECTORS = {"0836", "0806"}   # REITs, closed-end funds
+
+
+def psx_kind(sector: str, name: str) -> str:
+    if sector in PSX_ETF_SECTORS:
+        return "ETF"
+    if sector in PSX_OTHER_SECTORS or re.search(r"\((PR|PRS)\)", name or ""):
+        return "OTHER"
+    return "EQUITY"
+
+
 def parse_bars(text: str, default_symbol: str | None = None, today: date | None = None) -> ParseResult:
     """Parse a generic CSV (headers) or PSX pipe-delimited closing-rate file.
 
     PSX pipe format (Market Summary (Closing) file from the PSX data portal, checked on a real 14DEC2026 file):
     DATE|SYMBOL|SECTOR_CODE|COMPANY|OPEN|HIGH|LOW|CLOSE|VOLUME|LDCP
-    Futures contracts (symbols with a month suffix such as OGDC-DEC) are skipped: the bot trades the ready market only.
+    Only sector codes 08xx (ready-market listed securities) are kept. Code 36 (government and corporate sukuk / debt)
+    and 40/41 (single-stock and index futures) are skipped. Within 08xx, 0837 = ETF, 0836 (REITs), 0806 (closed-end
+    funds) and preference / non-voting shares ("(PR)", "(PRS)" in the name) are kept as kind OTHER so they never
+    count as ordinary stocks.
     """
     res = ParseResult()
     first = next((ln for ln in text.splitlines() if ln.strip()), "")
     if first.count("|") >= 5:
         rows = []
-        skipped_futures = 0
+        skipped: dict[str, int] = {}
         for i, ln in enumerate(text.splitlines(), start=1):
             parts = [p.strip() for p in ln.split("|")]
             if len(parts) < 9 or not parts[1]:
                 if ln.strip():
                     res.issues.append(("WARN", "UNPARSEABLE_LINE", ln[:80], None, str(i)))
                 continue
-            if "-" in parts[1]:
-                skipped_futures += 1
+            sector = parts[2]
+            if not sector.startswith("08") or "-" in parts[1]:
+                # 36 = debt (GoP and corporate sukuk), 40/41 = futures: not tradeable for this bot
+                skipped[sector or "?"] = skipped.get(sector or "?", 0) + 1
                 continue
             rows.append((str(i), dict(date=parts[0], symbol=parts[1], open=parts[4], high=parts[5], low=parts[6],
-                                      close=parts[7], volume=parts[8])))
-        if skipped_futures:
-            res.issues.append(("INFO", "FUTURES_SKIPPED", f"{skipped_futures} futures rows skipped (ready market only)", None, "-"))
+                                      close=parts[7], volume=parts[8], kind=psx_kind(sector, parts[3]),
+                                      name=parts[3] or None, sector=sector)))
+        if skipped:
+            detail = ", ".join(f"sector {k}: {v}" for k, v in sorted(skipped.items()))
+            res.issues.append(("INFO", "NON_EQUITY_SKIPPED",
+                               f"{sum(skipped.values())} non-equity rows skipped (debt, futures): {detail}", None, "-"))
     else:
         reader = csv.DictReader(io.StringIO(text))
         cols = {c.lower().strip(): c for c in (reader.fieldnames or [])}
@@ -119,7 +143,7 @@ def parse_bars(text: str, default_symbol: str | None = None, today: date | None 
             res.issues.append(("WARN", "WEEKEND_DATE", f"{d} is a weekend", sym, ref))
         if v == 0:
             res.issues.append(("INFO", "ZERO_VOLUME", f"{d} no trades", sym, ref))
-        bar = ParsedBar(sym, d.isoformat(), o, h, lo, c, v, ref)
+        bar = ParsedBar(sym, d.isoformat(), o, h, lo, c, v, ref, r.get("kind") or "EQUITY", r.get("name"), r.get("sector"))
         key = (sym, bar.session_date)
         if key in poisoned:
             continue
@@ -140,7 +164,7 @@ def upsert_bars(db: Database, bars: list[ParsedBar], event_id: str | None, synth
     stats = {"inserted": 0, "unchanged": 0, "revised": 0}
     now = now_iso()
     for b in bars:
-        ensure_instrument(db, b.symbol, synthetic=synthetic)
+        ensure_instrument(db, b.symbol, synthetic=synthetic, kind=b.kind, name=b.name, sector=b.sector)
         old = db.one("SELECT open, high, low, close, volume FROM market_bars WHERE symbol=? AND session_date=?",
                      (b.symbol, b.session_date))
         new_vals = (b.open, b.high, b.low, b.close, b.volume)
