@@ -136,9 +136,15 @@ def parse_bars(text: str, default_symbol: str | None = None, today: date | None 
         if v < 0:
             res.issues.append(("ERROR", "NEGATIVE_VOLUME", str(v), sym, ref))
             continue
-        if not (h >= max(o, c, lo) and lo <= min(o, c)):
+        if not (h >= max(o, lo) and lo <= o):
             res.issues.append(("ERROR", "OHLC_INCONSISTENT", f"o={o} h={h} l={lo} c={c}", sym, ref))
             continue
+        if not lo <= c <= h:
+            # PSX's official close can sit outside the day's traded range on thinly traded stocks (seen on real
+            # 17 Dec 2026 files, same values from PSX and StockIntel). Keep the official close and stretch the
+            # range to include it, so indicators stay consistent; the original high/low are in the warning.
+            res.issues.append(("WARN", "CLOSE_OUTSIDE_RANGE", f"official close {c} outside traded range l={lo} h={h}; range stretched", sym, ref))
+            h, lo = max(h, c), min(lo, c)
         if d.weekday() >= 5:
             res.issues.append(("WARN", "WEEKEND_DATE", f"{d} is a weekend", sym, ref))
         if v == 0:

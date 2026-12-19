@@ -15,6 +15,7 @@ def test_parser_rejects_bad_rows():
     text = HDR + (
         "2026-12-01,AAA,10,11,9,10.5,100\n"
         "2026-12-02,AAA,10,9,11,10,100\n"     # high < low
+        "2026-12-05,AAA,10,11,9,11.5,100\n"   # official close above high: kept, high stretched
         "2026-12-03,AAA,0,1,0,1,100\n"        # non-positive
         "not-a-date,AAA,1,1,1,1,1\n"
         "2027-12-01,AAA,1,1,1,1,1\n"          # future
@@ -23,8 +24,10 @@ def test_parser_rejects_bad_rows():
     )
     res = parse_bars(text, today=date(2026, 12, 11))
     codes = sorted(i[1] for i in res.issues)
-    assert [b.session_date for b in res.bars] == ["2026-12-01"]
-    assert codes == ["BAD_DATE", "CONFLICTING_DUPLICATE", "FUTURE_DATE", "NON_POSITIVE_PRICE", "OHLC_INCONSISTENT"]
+    assert [b.session_date for b in res.bars] == ["2026-12-01", "2026-12-05"]
+    assert res.bars[1].high == 1150 and res.bars[1].close == 1150
+    assert codes == ["BAD_DATE", "CLOSE_OUTSIDE_RANGE", "CONFLICTING_DUPLICATE", "FUTURE_DATE", "NON_POSITIVE_PRICE",
+                     "OHLC_INCONSISTENT", "WEEKEND_DATE"]
 
 
 def test_psx_pipe_format():
@@ -98,7 +101,7 @@ def test_psx_market_summary_zip(app, tmp_path):
     enable_source(app.db, "owner_psx_prices", "PSX data portal daily downloads, personal use")
     rep = import_bars_file(app, p)
     db = app.db
-    assert db.scalar("SELECT COUNT(*) FROM market_bars WHERE session_date='2026-12-11'") == 5
+    assert db.scalar("SELECT COUNT(*) FROM market_bars WHERE session_date='2026-12-11'") == 6
     kinds = {r[0]: r[1] for r in db.all("SELECT symbol, kind FROM instruments")}
     assert kinds["OGDC"] == "EQUITY" and kinds["MZNPETF"] == "ETF" and kinds["DCR"] == "OTHER" and kinds["ASLPS"] == "OTHER"
     assert "P01GHS020927" not in kinds and "FABLSC" not in kinds and "AGP-CDEC" not in kinds
@@ -106,7 +109,9 @@ def test_psx_market_summary_zip(app, tmp_path):
     assert db.scalar("SELECT close FROM market_bars WHERE symbol='OGDC'") == 23275
     assert db.scalar("SELECT COUNT(*) FROM market_bars WHERE symbol LIKE '%-%'") == 0
     assert any("non-equity rows skipped" in w and "sector 36: 2" in w for w in rep.warnings)
-    assert any("OHLC_INCONSISTENT" in e for e in rep.errors)  # close above high is rejected, not altered
+    # PSX's official close above the traded high is kept and the high stretched to it, with a warning
+    assert db.one("SELECT high, low, close FROM market_bars WHERE symbol='BADX'")[:] == (1100, 980, 1100)
+    assert any("CLOSE_OUTSIDE_RANGE" in w for w in rep.warnings) and not rep.errors
 
 
 def _xlsx(sheet: str, rows: list[list[str]]) -> bytes:
