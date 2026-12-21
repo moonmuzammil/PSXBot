@@ -29,6 +29,8 @@ BUILTIN_SOURCES = [
                   "personal research, local storage, no redistribution"),
     BuiltinSource("stockintel_exports", "StockIntel Market Summary Excel exports saved by owner", "file",
                   "personal research, local storage, no redistribution; Excel button only (StockIntel: no API history)"),
+    BuiltinSource("stockintel_api", "StockIntel API daily candles (read-only scripts/stockintel_probe.py)", "file",
+                  "personal research, local storage, no redistribution; StockIntel support allowed daily API fetch (21 Dec 2026)"),
     BuiltinSource("owner_shariah_list", "Official Shariah-compliant list files supplied by owner", "file",
                   "eligibility screening"),
     BuiltinSource("owner_corporate_actions", "Corporate action files supplied by owner", "file",
