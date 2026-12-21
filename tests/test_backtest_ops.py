@@ -51,7 +51,9 @@ def test_backtest_reproducible_and_isolated(demo_app):
     # a stricter universe or higher costs change the result and hash
     r3 = run_backtest(demo_app, replace(cfg, fee_factor="2"))
     assert r3.result_hash != r1.result_hash
-    assert r3.metrics["cost_drag"] >= r1.metrics["cost_drag"]
+    # higher costs make each trade dearer; they can also cut the number of trades (fewer pass the cost-aware
+    # reward/risk check), so compare the fee per trade, not the total
+    assert r3.metrics["fees_total"] / len(r3.trades) > r1.metrics["fees_total"] / len(r1.trades)
 
 
 def test_backtest_ignores_owner_kill_switch_but_keeps_it(demo_app):

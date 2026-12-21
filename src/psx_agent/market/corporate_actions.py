@@ -5,7 +5,7 @@ Methodology (backward adjustment, applied to bars strictly before ex_date):
   BONUS  r      -> factor 1/(1+r)            (r=0.10 for a 10% bonus)
   SPLIT  r      -> factor 1/r                (r=2 for a 2-for-1 split)
   RIGHT  r, S   -> factor TERP/P, TERP=(P + r*S)/(1+r), P = close before ex_date
-  DIVIDEND D    -> factor (P-D)/P            (only when include_dividends=True)
+  DIVIDEND D    -> factor (P-D)/P            (default on, so indicators see total-return prices; pass include_dividends=False for price-only)
 Volumes are divided by the share-count factors (bonus, split, right).
 """
 
@@ -79,7 +79,7 @@ def raw_bars(db: Database, symbol: str, as_of: date | None = None, start: date |
     return df
 
 
-def adjusted_bars(db: Database, symbol: str, as_of: date | None = None, include_dividends: bool = False) -> pd.DataFrame:
+def adjusted_bars(db: Database, symbol: str, as_of: date | None = None, include_dividends: bool = True) -> pd.DataFrame:
     """Return bars with float PKR adjusted OHLC + raw_close_paisa, using only actions with ex_date <= as_of."""
     df = raw_bars(db, symbol, as_of)
     if df.empty:
