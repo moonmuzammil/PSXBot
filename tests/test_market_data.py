@@ -183,3 +183,19 @@ def test_stockintel_xlsx_needs_date_in_name(app, tmp_path):
     enable_source(app.db, "stockintel_exports", "personal use")
     with pytest.raises(ValueError, match="file name"):
         import_bars_file(app, p)
+
+
+def test_dividends_adjust_indicator_prices_by_default(app):
+    from psx_agent.market.corporate_actions import adjusted_bars
+    from psx_agent.market.instruments import ensure_instrument
+
+    db = app.db
+    ensure_instrument(db, "DIVCO")
+    for d, c in (("2026-12-01", 10000), ("2026-12-02", 10000), ("2026-12-03", 9000)):
+        db.execute("INSERT INTO market_bars(symbol, session_date, open, high, low, close, volume, ingested_at) VALUES (?,?,?,?,?,?,?,?)",
+                   ("DIVCO", d, c, c, c, c, 100, "x"))
+    db.execute("INSERT INTO corporate_actions(symbol, action_type, ex_date, amount, recorded_at) VALUES ('DIVCO','DIVIDEND','2026-12-03',1000,'x')")
+    adj = adjusted_bars(db, "DIVCO")
+    assert list(adj["close"]) == [90.0, 90.0, 90.0]           # a PKR 10 dividend is not read as a 10% fall
+    assert list(adj["raw_close_paisa"]) == [10000, 10000, 9000]  # raw prices kept for fills
+    assert list(adjusted_bars(db, "DIVCO", include_dividends=False)["close"]) == [100.0, 100.0, 90.0]

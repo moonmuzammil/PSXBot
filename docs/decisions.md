@@ -11,6 +11,7 @@
 | D-006 | 2026-12-11 | One position per symbol (no adding, no averaging down); shares can be sold only after settlement (possession); stops are simulated on daily bars with the stop assumed first when stop and target fall in one bar | Engineering | Conservative per spec §7.1, §10 |
 | D-007 | 2026-12-11 | Stockify calls can be read automatically from WhatsApp Desktop's local database: read-only copy, configured chats only, through the normal inbox and gates; off by default; no WhatsApp Web automation; export .txt stays as fallback | Owner (option 1) | Owner wants calls without manual pasting; avoids account-ban risk |
 | D-008 | 2026-12-19 | When PSX's official close lies outside the day's traded high-low (thin stocks; same values in PSX and StockIntel files), keep the row: use the official close and stretch high/low to include it, with a CLOSE_OUTSIDE_RANGE warning. Open outside the range or high below low is still rejected. | Engineering | Rejecting lost 6 KMI stocks' prices on 17 Dec alone, slowing history; the close is the official price |
+| D-009 | 2026-12-21 | Indicators use dividend-adjusted (total-return) prices by default, as well as split/bonus/rights adjustment. Fills, stops and targets stay on raw prices. | Engineering | On real data 94 cash dividends read as price falls and skewed signals (HUBC, BPL, BFMOD, ORM) |
 | D-004 | 2026-12-11 | No live adapter module exists in the codebase during MVP | Engineering | Enforced by `test_live_lockout.py` |
 
 ## Open decisions (owner)
