@@ -25,6 +25,14 @@ Set `PSX_AGENT_HOME` to keep data somewhere else (for example an encrypted volum
 Files that cannot be imported (for example a source not yet enabled) are moved to `inbox/rejected/<date>/` and
 raise an incident instead of blocking later runs.
 
+## StockIntel API daily prices (read-only)
+
+StockIntel support allows fetching daily candles through the API (21 Dec 2026). The current plan reaches back only
+3 trading days and 20 requests a minute, so run it every trading day after the close (about 16 minutes for the KMI
+All Share list). `scripts/stockintel_probe.py` can only log in and read history; any other command raises. It reads
+the token from `local_data_real/stockintel.token` and asks for the emailed code in Terminal about once a week.
+Drop rows dated today if run before the close, then `psx-agent import bars <csv> --source stockintel_api`.
+
 ## StockIntel Excel exports (optional second price source)
 
 StockIntel support allows price history through the web app's **Export Excel** button only, not through the API.
