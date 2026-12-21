@@ -1,13 +1,14 @@
-# Transaction cost schedule. *** UNVERIFIED PLACEHOLDER ***
-# Replace with MMK's official schedule (spec §7.3). While verified=false every report says so
-# and backtests also run with x1.5 and x2 cost stress.
+# Transaction cost schedule. Commission CONFIRMED from MMK's published PSX commission slab; other charges still
+# placeholders (spec §7.3). While verified=false every report says so and backtests also run with x1.5 and x2 stress.
+# MMK slab (munirkhanani.com/wp-content/uploads/2024/09/commission-slab-mmk.pdf, read 2026-12-21):
+#   share price 0-20: PKR 0.03 per share; above 20: 0.15% of value. That is max(0.15%, PKR 0.03/share), no per-trade minimum.
 verified = false
-source = "placeholder - not from MMK"
+source = "commission: MMK PSX commission slab (2024-09); sales tax, CDC, levies: placeholders"
 effective_from = "2026-01-01"
 
-commission_rate = "0.0015"        # 0.15% of trade value
-commission_min_per_share_pkr = "0.03"
-commission_min_per_trade_pkr = "0"
+commission_rate = "0.0015"        # 0.15% of trade value (MMK slab, confirmed)
+commission_min_per_share_pkr = "0.03"   # MMK slab for shares priced up to PKR 20 (confirmed)
+commission_min_per_trade_pkr = "0"      # MMK slab has no per-trade minimum
 sales_tax_on_commission = "0.15"  # provincial sales tax on brokerage
 cdc_rate = "0.00005"
 exchange_levy_rate = "0.0002"     # PSX/SECP/NCCPL levies combined, placeholder
