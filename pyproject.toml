@@ -10,7 +10,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-ui = ["streamlit>=1.38"]
+ui = ["streamlit>=1.38", "websockets>=14"]
 dev = ["pytest>=8", "ruff>=0.6"]
 
 [project.scripts]

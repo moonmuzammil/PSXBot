@@ -53,13 +53,14 @@ P7-T2,7,Dashboard backtests & ops,backtest,Train / validation / holdout and walk
 P7-T3,7,Dashboard backtests & ops,backtest,Baselines and cost stress,Done,"Cash, index buy-and-hold, no-trade; costs x1.5 and x2"
 P7-T4,7,Dashboard backtests & ops,reports,Daily and weekly reports,Done,Markdown + CSV in reports/
 P7-T5,7,Dashboard backtests & ops,scheduler,Scheduler and launchd template,Done,"Idempotent jobs, catch-up, heartbeat; launchd template not auto-installed"
-P7-T6,7,Dashboard backtests & ops,ui,Streamlit dashboard,Done,"10 screens on 127.0.0.1, paper banner"
+P7-T6,7,Dashboard backtests & ops,ui,Streamlit dashboard,Done,"Plain-language Home, Prices now (read-only StockIntel, display only), Stock picks, My trades, Safety, Help; 6 advanced screens behind a switch; practice-mode banner"
 P7-T7,7,Dashboard backtests & ops,ops,"Setup, start, stop, backup scripts and runbook",Done,scripts/*.sh and docs/operations-runbook.md
 P7-T8,7,Dashboard backtests & ops,ops,End-to-end paper demo and restore test,Done,"Scheduled demo days, backup, restore"
 P7-T9,7,Dashboard backtests & ops,ops,Install and verify on the Mac,Done,Installed in ~/Documents/Projects/PSXBot; 87 tests pass; dashboard up
 P7-T10,7,Dashboard backtests & ops,ingestion,Read Stockify from WhatsApp Desktop (read-only),Done,"Copies the local DB, reads configured chats, same inbox and gates; export fallback"
 P7-T11,7,Dashboard backtests & ops,ingestion,Check the WhatsApp reader on the Mac,Blocked,Needs Full Disk Access and the real chat on the Mac
 P7-T12,7,Dashboard backtests & ops,ingestion,Import StockIntel Market Summary Excel exports,Done,Date from file name; unknown symbols kept as OTHER until a PSX file classifies them; StockIntel allows Excel only (no API history) and limits exports per day
+P7-T13,7,Dashboard backtests & ops,learning,Follow skipped picks as shadow trades,Done,Each pick counted once; separate from the paper portfolio; shown on My trades
 P8-T1,8,Forward paper validation,ops,Run 30–60+ sessions of paper trading,Blocked,Needs MVP and daily price files
 P9-T1,9,Broker integration,execution,Confirm MMK / StockIntel API eligibility,Blocked,Needs written broker confirmation
 P10-T1,10,Live pilot,execution,Owner-approved limited live pilot,Blocked,Needs every live activation checklist item
