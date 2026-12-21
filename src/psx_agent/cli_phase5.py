@@ -28,6 +28,7 @@ def _sessions(app, args) -> list[date]:
 def cmd_paper(args) -> int:
     from .core.lock import ProcessLock
     from .execution.runner import run_session
+    from .learning.outcomes import label_outcomes
 
     app = _app(args)
     ns = "MANUAL" if args.manual else "PAPER"
@@ -38,6 +39,8 @@ def cmd_paper(args) -> int:
     with ProcessLock(app.settings.lock_path):
         for d in days:
             r = run_session(app, d, namespace=ns, max_new=args.max_new)
+            if ns == "PAPER":
+                label_outcomes(app, d, ns)  # follow every pick, including the skipped ones
             print(f"{d} {ns} equity {fmt(r.equity)} regime {r.regime} reconcile {r.reconciliation.get('status')}")
             for f in r.fills:
                 print(f"  FILL  {f.side} {f.qty} {f.symbol} @ {fmt(f.price)} fees {fmt(f.fees)} ({f.reason})")

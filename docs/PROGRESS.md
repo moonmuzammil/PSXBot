@@ -2,7 +2,7 @@
 
 Generated from `docs/progress.csv` by `scripts/render_progress.py`. Live view: the PSX Bot build progress dashboard.
 
-**MVP (Phases 1–7):** 60/61 tasks done (98%). **All tasks:** 60/64.
+**MVP (Phases 1–7):** 61/62 tasks done (98%). **All tasks:** 61/65.
 
 Legend: ✅ done · 🔄 in progress · ⛔ blocked · ⬜ not started
 
@@ -85,7 +85,7 @@ Legend: ✅ done · 🔄 in progress · ⛔ blocked · ⬜ not started
 | ✅ | P6-T7 | `memory` | Backup and restore | Online backup with sha256 manifest; current DB kept aside on restore |
 | ✅ | P6-T8 | `memory` | Crash and restart recovery test | Crash mid-session rolls back; rerun reconciles |
 
-## Phase 7 — Dashboard backtests & ops (11/12)
+## Phase 7 — Dashboard backtests & ops (12/13)
 
 | | Task | Module | Title | Note |
 |---|---|---|---|---|
@@ -94,13 +94,14 @@ Legend: ✅ done · 🔄 in progress · ⛔ blocked · ⬜ not started
 | ✅ | P7-T3 | `backtest` | Baselines and cost stress | Cash, index buy-and-hold, no-trade; costs x1.5 and x2 |
 | ✅ | P7-T4 | `reports` | Daily and weekly reports | Markdown + CSV in reports/ |
 | ✅ | P7-T5 | `scheduler` | Scheduler and launchd template | Idempotent jobs, catch-up, heartbeat; launchd template not auto-installed |
-| ✅ | P7-T6 | `ui` | Streamlit dashboard | 10 screens on 127.0.0.1, paper banner |
+| ✅ | P7-T6 | `ui` | Streamlit dashboard | Plain-language Home, Prices now (read-only StockIntel, display only), Stock picks, My trades, Safety, Help; 6 advanced screens behind a switch; practice-mode banner |
 | ✅ | P7-T7 | `ops` | Setup, start, stop, backup scripts and runbook | scripts/*.sh and docs/operations-runbook.md |
 | ✅ | P7-T8 | `ops` | End-to-end paper demo and restore test | Scheduled demo days, backup, restore |
 | ✅ | P7-T9 | `ops` | Install and verify on the Mac | Installed in ~/Documents/Projects/PSXBot; 87 tests pass; dashboard up |
 | ✅ | P7-T10 | `ingestion` | Read Stockify from WhatsApp Desktop (read-only) | Copies the local DB, reads configured chats, same inbox and gates; export fallback |
 | ⛔ | P7-T11 | `ingestion` | Check the WhatsApp reader on the Mac | Needs Full Disk Access and the real chat on the Mac |
 | ✅ | P7-T12 | `ingestion` | Import StockIntel Market Summary Excel exports | Date from file name; unknown symbols kept as OTHER until a PSX file classifies them; StockIntel allows Excel only (no API history) and limits exports per day |
+| ✅ | P7-T13 | `learning` | Follow skipped picks as shadow trades | Each pick counted once; separate from the paper portfolio; shown on My trades |
 
 ## Phase 8 — Forward paper validation (0/1)
 
@@ -130,7 +131,7 @@ Legend: ✅ done · 🔄 in progress · ⛔ blocked · ⬜ not started
 | `docs` | 6 | 6 |
 | `execution` | 4 | 6 |
 | `ingestion` | 4 | 5 |
-| `learning` | 4 | 4 |
+| `learning` | 5 | 5 |
 | `market` | 4 | 4 |
 | `memory` | 5 | 5 |
 | `ops` | 3 | 4 |

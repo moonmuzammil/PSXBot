@@ -207,11 +207,37 @@ def test_dashboard_renders_every_screen(demo_app):
         path = Path(__file__).parents[1] / "src" / "psx_agent" / "ui" / "app.py"
         at = AppTest.from_file(str(path), default_timeout=60).run()
         assert not at.exception, at.exception
-        assert any("PAPER / RESEARCH ONLY" in e.value for e in at.error)
-        for page in ["Overview", "Stockify inbox", "Opportunities", "Portfolio & orders", "Backtests", "Memory & journal",
-                     "Learning lab", "Reports", "Settings", "Safety"]:
+        assert any("Practice mode" in e.value and "No real money" in e.value for e in at.info)
+        assert [m.label for m in at.metric][:2] == ["Account value", "Profit or loss so far"]
+        at.sidebar.radio[0].set_value("Stock picks").run()
+        at.sidebar.toggle(key="advanced").set_value(True).run()
+        assert at.title[0].value == "Stock picks"  # showing more screens must not move you
+        for page in ["Home", "Prices now", "Stock picks", "My trades", "Safety", "Help", "Stockify calls", "Backtests", "Decision history",
+                     "Learning", "Reports", "Settings"]:
             at.sidebar.radio[0].set_value(page).run()
             assert not at.exception, (page, at.exception)
+            assert at.title[0].value == page
+
+        from psx_agent.portfolio.ledger import portfolio_id, positions
+        from psx_agent.ui.words import STAGES
+
+        at.sidebar.radio[0].set_value("My trades").run()
+        heads = [h.value for h in at.subheader]
+        assert [any(f"[{label}]" in h for h in heads) for label, *_ in STAGES.values()] == [True] * 4
+        pid = portfolio_id(demo_app.db, "PAPER")
+        waiting = demo_app.db.scalar("SELECT COUNT(*) FROM orders WHERE portfolio_id=? AND state IN ('ACKNOWLEDGED','PARTIAL')", (pid,))
+        held = sum(p.qty > 0 for p in positions(demo_app.db, pid, ds[-1]).values())
+        assert [m.value for m in at.metric[:2]] == [str(waiting), str(held)]
+
+        at.sidebar.radio[0].set_value("Safety").run()
+        next(b for b in at.button if b.label == "Stop all new buying").click().run()
+        assert demo_app.db.scalar("SELECT COUNT(*) FROM halt_events WHERE active=1 AND kind='KILL_SWITCH'") == 1
+        assert any("New buying is stopped" in e.value for e in at.error)
+        next(b for b in at.button if b.label == "Start again").click().run()
+        assert demo_app.db.scalar("SELECT COUNT(*) FROM halt_events WHERE active=1") == 1  # a reason is required
+        at.text_input[0].set_value("checked").run()
+        next(b for b in at.button if b.label == "Start again").click().run()
+        assert demo_app.db.scalar("SELECT COUNT(*) FROM halt_events WHERE active=1") == 0
     finally:
         os.environ.pop("PSX_AGENT_HOME", None)
 

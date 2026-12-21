@@ -108,7 +108,7 @@ def cmd_ui(args) -> int:
         env["PSX_AGENT_HOME"] = str(Path(args.home).expanduser().resolve())
     app_py = Path(__file__).parent / "ui" / "app.py"
     cmd = [sys.executable, "-m", "streamlit", "run", str(app_py), "--server.address", "127.0.0.1", "--server.port", str(args.port),
-           "--server.headless", "true", "--browser.gatherUsageStats", "false"]
+           "--server.headless", "true", "--browser.gatherUsageStats", "false", "--client.toolbarMode", "minimal"]
     return subprocess.call(cmd, env=env)
 
 
