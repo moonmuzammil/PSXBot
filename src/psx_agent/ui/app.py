@@ -50,9 +50,12 @@ CSS = """<style>
 </style>"""
 
 
-@st.cache_resource
 def get_app(home: str) -> App:
-    return App.open(Path(home) if home else None)
+    """One App per browser tab. A shared SQLite connection breaks when two tabs refresh at the same moment."""
+    key = f"app:{home}"
+    if key not in st.session_state:
+        st.session_state[key] = App.open(Path(home) if home else None)
+    return st.session_state[key]
 
 
 @st.cache_resource
