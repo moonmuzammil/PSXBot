@@ -248,3 +248,53 @@ def test_one_round_reports_a_code_request_cleanly(app, monkeypatch, capsys):
     monkeypatch.setattr(w, "run_round", boom)
     assert cli_intraday.cmd_watch(NS(home=str(app.settings.home), once=True)) == 3
     assert "emailed code" in capsys.readouterr().out
+
+
+def test_a_waiting_sale_with_no_shares_left_is_cancelled(pf):
+    app, pid, days = _hold(pf)
+    db, st = app.db, app.settings
+    for d in days[252:254]:
+        set_bar(db, "FX_TECHA", d, bar(10000, 10100, 9990, 10050))
+        process_session(db, st, pid, d)
+    oid, _ = create_order(db, st, pid, "FX_TECHA", "SELL", 2, 1, days[253], 3, {"exit_type": "STOP_WHILE_UNSETTLED"}, None, "PAPER")
+    sell = db.one("SELECT * FROM orders WHERE order_id=?", (oid,))
+    from psx_agent.execution.paper import record_fill
+    record_fill(db, st, dict(sell), 2, 9400, days[254], "PAPER_SIM", "STOP")  # the shares went another way
+    db.execute("UPDATE orders SET state='ACKNOWLEDGED', filled_qty=0 WHERE order_id=?", (oid,))  # a leftover like DOL's
+    assert positions(db, pid, days[255])["FX_TECHA"].qty == 0
+    set_bar(db, "FX_TECHA", days[255], bar(9500, 9600, 9400, 9500))
+    r = process_session(db, st, pid, days[255])
+    assert db.scalar("SELECT state FROM orders WHERE order_id=?", (oid,)) == "CANCELLED"
+    assert r.fills == [] and any("already sold" in n for n in r.notes)
+
+
+def test_a_sale_for_shares_still_held_is_kept(pf):
+    app, pid, days = _hold(pf)
+    db, st = app.db, app.settings
+    oid, _ = create_order(db, st, pid, "FX_TECHA", "SELL", 2, 1, days[251], 3, {"exit_type": "TREND_EXIT"}, None, "PAPER")
+    intraday_fills(db, st, pid, days[252], {}, "10:00")
+    assert db.scalar("SELECT state FROM orders WHERE order_id=?", (oid,)) == "ACKNOWLEDGED"
+
+
+def test_dashboard_reuses_the_watchers_prices_only_while_it_runs(app, monkeypatch):
+    import os
+
+    monkeypatch.setattr(w, "market_is_open", lambda a, now: True)
+    app.db.set_state(w.STATUS_KEY, {"at": "2026-12-29T10:14:44+05:00", "watched": ["GAMON"], "problem": None,
+                                    "prices": {"GAMON": {"open": 2544, "high": 2544, "low": 2410, "close": 2412, "volume": 5, "prev_close": 2500}}})
+    pid_file = app.settings.home / w.PID_FILE
+    assert w.shared_prices(app) is None                      # not running
+    pid_file.write_text(str(os.getpid()))
+    s = w.shared_prices(app)
+    assert s["prices"]["GAMON"]["close"] == 2412 and s["watched"] == ["GAMON"]
+    pid_file.write_text("999999")                            # stale pid file
+    assert w.shared_prices(app) is None
+    pid_file.write_text(str(os.getpid()))
+    monkeypatch.setattr(w, "market_is_open", lambda a, now: False)
+    assert w.shared_prices(app) is None                      # closed: the watcher is idle, the dashboard may fetch
+
+
+def test_watcher_keeps_the_previous_close_for_the_dashboard():
+    today = date(2026, 12, 29)
+    b = w._bar([candle(date(2026, 12, 28), 24, 25, 23, 25.0), candle(today, 25.44, 25.44, 24.10, 24.12)], today)
+    assert b["prev_close"] == 2500 and b["close"] == 2412
