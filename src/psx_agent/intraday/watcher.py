@@ -13,10 +13,12 @@ one. It runs only in PAPER mode and only when [live_watch] enabled = true.
 
 from __future__ import annotations
 
+import os
 import time as _time
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
+from pathlib import Path
 
 from ..core.clock import PKT, now_iso
 from ..core.context import App
@@ -29,6 +31,7 @@ from ..portfolio.ledger import OPEN_ORDER_STATES, portfolio_id, positions
 from ..ui.prices_now import CodeNeeded  # raised by the client when StockIntel wants the weekly emailed code
 
 STATUS_KEY = "intraday_watch:status"
+PID_FILE = "watch.pid"                     # written by scripts/watch_start.sh
 SYMBOLS_KEY = "intraday_watch:symbols"     # {symbol: last day watched}, for the 30-day limit
 
 
@@ -86,11 +89,13 @@ def choose(app: App, pid: str, today: date, ws: WatchSettings) -> tuple[list[str
 
 
 def _bar(candles, today: date) -> dict | None:
-    """Today's candle so far as integer paisa, or None if the stock has not traded today."""
+    """Today's candle so far as integer paisa (plus the previous close, for the dashboard), or None if not traded today."""
+    earlier = sorted((c for c in candles if c.session_date < today.isoformat() and c.close > 0), key=lambda c: c.session_date)
     for c in candles:
         if c.session_date == today.isoformat() and c.close > 0 and c.open > 0:
             return {"open": to_paisa(round(c.open, 2)), "high": to_paisa(round(c.high, 2)), "low": to_paisa(round(c.low, 2)),
-                    "close": to_paisa(round(c.close, 2)), "volume": int(c.volume)}
+                    "close": to_paisa(round(c.close, 2)), "volume": int(c.volume),
+                    "prev_close": to_paisa(round(earlier[-1].close, 2)) if earlier else None}
     return None
 
 
@@ -137,6 +142,23 @@ def run_round(app: App, connect: Callable[[], object], now: datetime | None = No
 def _save(app: App, rnd: Round) -> None:
     app.db.set_state(STATUS_KEY, {"at": rnd.at, "market_open": rnd.market_open, "watched": rnd.watched, "prices": rnd.prices,
                                   "fills": rnd.fills, "left_out": rnd.left_out, "problem": rnd.problem, "saved_at": now_iso()})
+
+
+def shared_prices(app: App, now: datetime | None = None) -> dict | None:
+    """The watcher's latest prices while it is running in market hours, else None.
+
+    StockIntel allows one session per key, so the dashboard shows these instead of opening a second connection.
+    """
+    pid_file = Path(app.settings.home) / PID_FILE
+    try:
+        os.kill(int(pid_file.read_text().strip()), 0)
+    except (OSError, ValueError):
+        return None
+    now = now or datetime.now(PKT)
+    if not market_is_open(app, now):
+        return None
+    s = app.db.get_state(STATUS_KEY) or {}
+    return {"at": s.get("at"), "prices": s.get("prices") or {}, "watched": s.get("watched") or [], "problem": s.get("problem")}
 
 
 def run(app: App, connect: Callable[[], object], stop: Callable[[], bool] = lambda: False,

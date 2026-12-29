@@ -187,8 +187,15 @@ def card_title(app: App, symbol: str, stage: str, label: str) -> None:
 
 
 def price_line(app: App, symbol: str, limit: int | None = None) -> None:
-    board = price_board(app)
-    p = board.get(symbol) if board else None
+    from psx_agent.intraday.watcher import shared_prices
+
+    shared = shared_prices(app)
+    if shared is not None:
+        bar = shared["prices"].get(symbol)
+        p = watcher_price(symbol, bar, shared["at"]) if bar else None
+    else:
+        board = price_board(app)
+        p = board.get(symbol) if board else None
     if not p:
         return
     line = f":material/monitoring: **Price now:** {fmt(p.price)}, {price_age(p)}"
@@ -277,7 +284,9 @@ def page_home(app: App) -> None:
     c.metric("Cash free to use", fmt(s.available_cash), help="Cash not already set aside for waiting orders or still being settled.")
     e.metric("Set aside for orders", fmt(s.reserved_cash), help="Cash held back in case the waiting orders are filled.")
     freshness(app, d)
-    board = price_board(app)
+    from psx_agent.intraday.watcher import shared_prices
+
+    board = None if shared_prices(app) is not None else price_board(app)  # never a second session while the watcher runs
     if board and (waiting or held):
         board.request([o["symbol"] for o in waiting] + list(held), market_open(app))
         price_problem(app, board, "home")
@@ -402,7 +411,32 @@ def page_prices(app: App) -> None:
 
 
 @st.fragment(run_every=5)
+def watcher_price(symbol: str, bar: dict, at: str) -> PriceNow:
+    when = datetime.fromisoformat(at)
+    return PriceNow(symbol, bar["close"], when.date(), when, bar["high"], bar["low"], bar.get("prev_close"))
+
+
 def prices_table(app: App, chosen: list[str], names: dict[str, str]) -> None:
+    from psx_agent.intraday.watcher import shared_prices
+
+    shared = shared_prices(app)
+    if shared is not None:  # the watcher holds the one StockIntel session: show its prices, open no second connection
+        for s in chosen:
+            with st.container(border=True):
+                st.markdown(f"**{names.get(s, s)}**")
+                bar = shared["prices"].get(s)
+                if not bar:
+                    st.write("The watcher isn't following this stock right now." if s not in shared["watched"] else
+                             "No trades yet today." if not shared["problem"] else "No price yet: the last check had a problem.")
+                    continue
+                p = watcher_price(s, bar, shared["at"])
+                a, b, c = st.columns(3)
+                a.metric("Price now", fmt(p.price), change_text(p), delta_color="normal" if p.change else "off",
+                         delta_arrow="auto" if p.change else "off", help="The change is measured from the previous trading day's close.")
+                b.metric("Highest today", fmt(p.high))
+                c.metric("Lowest today", fmt(p.low))
+                st.caption(f"Checked by the watcher at {p.checked_at:%H:%M}. Source: StockIntel.")
+        return
     board = price_board(app)
     if not board:
         return

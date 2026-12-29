@@ -159,6 +159,15 @@ def _fill(db: Database, settings: Settings, pid: str, session: date, source: str
 
     def why(reason: str) -> str:
         return reason + "_INTRADAY" if intraday else reason
+
+    # A queued sale whose shares are already gone (sold by a later stop or target) has nothing left to sell: cancel it,
+    # so it can never sell shares bought later and the watcher does not spend a slot on it.
+    held = {s: p.qty for s, p in positions(db, pid, session).items()}
+    for o in db.all("SELECT order_id, symbol FROM orders WHERE portfolio_id=? AND side='SELL' AND state IN ('ACKNOWLEDGED','PARTIAL')",
+                    (pid,)):
+        if not held.get(o["symbol"]):
+            transition(db, o["order_id"], OrderState.CANCELLED, "nothing left to sell: the position is already closed")
+            out.notes.append(f"{o['symbol']}: cancelled a waiting sale, the shares were already sold")
     tick = int(round(float(settings.get("portfolio", "tick_size_pkr", "0.01")) * 100))
     fees = settings.fees
     # 1) protective exits for settled positions with a plan (risk-reducing first)

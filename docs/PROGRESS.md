@@ -102,7 +102,7 @@ Legend: ✅ done · 🔄 in progress · ⛔ blocked · ⬜ not started
 | ⛔ | P7-T11 | `ingestion` | Check the WhatsApp reader on the Mac | Needs Full Disk Access and the real chat on the Mac |
 | ✅ | P7-T12 | `ingestion` | Import StockIntel Market Summary Excel exports | Date from file name; unknown symbols kept as OTHER until a PSX file classifies them; StockIntel allows Excel only (no API history) and limits exports per day |
 | ✅ | P7-T13 | `learning` | Follow skipped picks as shadow trades | Each pick counted once; separate from the paper portfolio; shown on My trades |
-| ✅ | P7-T14 | `execution` | Practice fills during market hours from StockIntel prices | Off by default; same fill rules as the evening; never fills twice; checked against the final bar |
+| ✅ | P7-T14 | `execution` | Practice fills during market hours from StockIntel prices | Off by default; same fill rules as the evening; never fills twice; checked against the final bar; dashboard reuses its prices; leftover sales cancelled |
 
 ## Phase 8 — Forward paper validation (0/1)
 
