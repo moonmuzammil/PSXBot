@@ -35,3 +35,9 @@ news_chats = []
 backfill_days = 30             # how far back the first read goes
 market_poll_minutes = 5        # during 08:45-17:30 PKT on trading days
 off_hours_poll_minutes = 30
+
+[live_watch]                   # practice fills during market hours from StockIntel prices (read-only). Off until you turn it on.
+enabled = false                # turn on only after StockIntel confirms frequent fetching is allowed on your plan
+poll_seconds = 120             # one round of prices every 2 minutes
+max_symbols = 10               # stocks watched at once
+max_distinct_30d = 30          # different stocks watched in any 30 days (plan limit for live prices)

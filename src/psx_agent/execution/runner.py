@@ -21,7 +21,7 @@ from ..strategies.base import StrategySpec
 from ..strategies.engine import run_research
 from ..strategies.exits import exit_reason
 from .base import get_adapter_caps
-from .paper import create_order, process_session
+from .paper import check_intraday, create_order, process_session
 from .states import OrderState
 
 
@@ -54,6 +54,11 @@ def run_session(app: App, session: date, namespace: str = "PAPER", max_new: int 
         if caps.simulated_fills:
             f = process_session(db, st, pid, session, "BACKTEST_SIM" if namespace.startswith("BT:") else "PAPER_SIM")
             rep.fills, rep.expired, rep.notes = f.fills, f.expired, f.notes
+            for problem in check_intraday(db, pid, session):
+                from .incidents import open_incident
+
+                open_incident(db, "WARN", "INTRADAY_FILL_MISMATCH", problem)
+                rep.notes.append(problem)
         snap = mark(db, pid, session, persist=True)
         rep.equity = snap.equity
         rep.reconciliation = reconcile(db, pid, session)

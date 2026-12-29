@@ -2,7 +2,7 @@
 
 Generated from `docs/progress.csv` by `scripts/render_progress.py`. Live view: the PSX Bot build progress dashboard.
 
-**MVP (Phases 1–7):** 61/62 tasks done (98%). **All tasks:** 61/65.
+**MVP (Phases 1–7):** 62/63 tasks done (98%). **All tasks:** 62/66.
 
 Legend: ✅ done · 🔄 in progress · ⛔ blocked · ⬜ not started
 
@@ -85,7 +85,7 @@ Legend: ✅ done · 🔄 in progress · ⛔ blocked · ⬜ not started
 | ✅ | P6-T7 | `memory` | Backup and restore | Online backup with sha256 manifest; current DB kept aside on restore |
 | ✅ | P6-T8 | `memory` | Crash and restart recovery test | Crash mid-session rolls back; rerun reconciles |
 
-## Phase 7 — Dashboard backtests & ops (12/13)
+## Phase 7 — Dashboard backtests & ops (13/14)
 
 | | Task | Module | Title | Note |
 |---|---|---|---|---|
@@ -102,6 +102,7 @@ Legend: ✅ done · 🔄 in progress · ⛔ blocked · ⬜ not started
 | ⛔ | P7-T11 | `ingestion` | Check the WhatsApp reader on the Mac | Needs Full Disk Access and the real chat on the Mac |
 | ✅ | P7-T12 | `ingestion` | Import StockIntel Market Summary Excel exports | Date from file name; unknown symbols kept as OTHER until a PSX file classifies them; StockIntel allows Excel only (no API history) and limits exports per day |
 | ✅ | P7-T13 | `learning` | Follow skipped picks as shadow trades | Each pick counted once; separate from the paper portfolio; shown on My trades |
+| ✅ | P7-T14 | `execution` | Practice fills during market hours from StockIntel prices | Off by default; same fill rules as the evening; never fills twice; checked against the final bar |
 
 ## Phase 8 — Forward paper validation (0/1)
 
@@ -129,7 +130,7 @@ Legend: ✅ done · 🔄 in progress · ⛔ blocked · ⬜ not started
 | `cli` | 4 | 4 |
 | `core` | 2 | 2 |
 | `docs` | 6 | 6 |
-| `execution` | 4 | 6 |
+| `execution` | 5 | 7 |
 | `ingestion` | 4 | 5 |
 | `learning` | 5 | 5 |
 | `market` | 4 | 4 |

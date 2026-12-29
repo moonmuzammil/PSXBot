@@ -33,6 +33,39 @@ All Share list). `scripts/stockintel_probe.py` can only log in and read history;
 the token from `local_data_real/stockintel.token` and asks for the emailed code in Terminal about once a week.
 Drop rows dated today if run before the close, then `psx-agent import bars <csv> --source stockintel_api`.
 
+## Practice fills during market hours (off by default)
+
+`psx-agent watch` checks today's prices for up to 10 stocks about every 2 minutes while the PSX market is open, and
+makes practice buys and sells as soon as a price reaches a waiting order's limit, a safety exit or a target. It uses the
+same rules as the evening run, so it only makes fills the evening run would also have made, just earlier. The evening run
+then skips them and checks each one against the day's final prices (a mismatch opens an `INTRADAY_FILL_MISMATCH`
+incident). Shares still can't be sold before they settle. An order that is too big for the volume traded so far waits
+for the evening.
+
+- Stocks are chosen in this order: shares held, waiting practice orders, then the newest picks. At most
+  `max_symbols` at once and `max_distinct_30d` different stocks in any 30 days. Stocks left out still get the evening run.
+- Part-day prices are never stored as market data. Each fill keeps the prices that caused it.
+- It reads prices only (`scripts/stockintel_probe.py`), never contacts a PSX website, and runs only in PAPER mode.
+- If StockIntel wants the weekly emailed code, the watcher stops and the dashboard says so. Enter the code in Terminal
+  with the daily price script, then start the watcher again.
+
+Turn it on only after StockIntel confirms frequent fetching is allowed on your plan. Add to `<home>/config.toml`:
+
+```toml
+[live_watch]
+enabled = true
+```
+
+Start it each trading morning before 09:30 and keep the Mac awake until the close:
+
+```bash
+PSX_AGENT_HOME=$PWD/local_data_real scripts/watch_start.sh
+PSX_AGENT_HOME=$PWD/local_data_real scripts/watch_stop.sh
+```
+
+`psx-agent watch --once` runs a single round. Logs: `<home>/logs/watch.log`. The **Prices now** screen shows what it is
+watching and today's fills.
+
 ## StockIntel Excel exports (optional second price source)
 
 StockIntel support allows price history through the web app's **Export Excel** button only, not through the API.
