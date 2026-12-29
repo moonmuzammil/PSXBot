@@ -12,6 +12,7 @@ import os
 import sys
 from datetime import UTC, date, datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import altair as alt
 import pandas as pd
@@ -336,10 +337,47 @@ def page_inbox(app: App) -> None:
                            " ORDER BY m.posted_at DESC LIMIT 50")), hide_index=True)
 
 
+def watch_panel(app: App) -> None:
+    """What the watcher is doing during market hours, and the practice fills it made today."""
+    from psx_agent.intraday.watcher import STATUS_KEY, watch_settings
+
+    ws, s = watch_settings(app), app.db.get_state(STATUS_KEY)
+    with st.container(border=True):
+        st.markdown("**Watching during market hours**")
+        if not ws.enabled:
+            st.caption("Off. When it's on, the bot checks prices for up to 10 of your stocks about every 2 minutes while the"
+                       " market is open, and makes practice buys and sells as soon as a price reaches its level. It stays off"
+                       " until StockIntel confirms this kind of frequent fetching is allowed on your plan.")
+            return
+        if not s:
+            st.caption("On, but it hasn't checked yet. Start it with scripts/watch_start.sh.")
+            return
+        when = datetime.fromisoformat(s["at"])
+        if s.get("problem") == "code":
+            st.warning("Stopped: StockIntel wants the weekly emailed code. Enter it in Terminal, then start the watcher again.")
+        elif s.get("problem"):
+            st.caption(f"Last check at {when:%H:%M} had a problem: {s['problem']}. It tries again next round.")
+        elif not s["market_open"]:
+            st.caption(f"The market is closed, so it's waiting. Last check at {when:%H:%M} on {when:%a %d %b}.")
+        else:
+            st.caption(f"Last check at {when:%H:%M}. Watching: {', '.join(s['watched']) or 'nothing'}.")
+        if s.get("left_out"):
+            st.caption(f"Not watched because of the plan's limits: {', '.join(s['left_out'])}. The evening run still checks them.")
+        today = datetime.now(UTC).astimezone(ZoneInfo("Asia/Karachi")).date().isoformat()
+        rows = [r for r in app.db.all("SELECT symbol, side, qty, price, fee_detail_json FROM fills WHERE session_date=?"
+                                      " ORDER BY at", (today,)) if json.loads(r["fee_detail_json"] or "{}").get("intraday")]
+        for r in rows:
+            at = datetime.fromisoformat(json.loads(r["fee_detail_json"])["seen_at"])
+            verb = "Bought" if r["side"] == "BUY" else "Sold"
+            st.write(f"{'🟢' if r['side'] == 'BUY' else '🔵'} {verb} {shares(r['qty'])} of {stock_name(app, r['symbol'])}"
+                     f" at {fmt(r['price'])} (practice), seen at {at:%H:%M}.")
+
+
 def page_prices(app: App) -> None:
     from psx_agent.portfolio.ledger import portfolio_id, positions
 
     db, d = app.db, latest(app)
+    watch_panel(app)
     board = price_board(app)
     if not board:
         st.write("Current prices are not set up. They need a StockIntel token in the bot's data folder, and the StockIntel source switched on.")

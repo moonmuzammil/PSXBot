@@ -61,6 +61,7 @@ P7-T10,7,Dashboard backtests & ops,ingestion,Read Stockify from WhatsApp Desktop
 P7-T11,7,Dashboard backtests & ops,ingestion,Check the WhatsApp reader on the Mac,Blocked,Needs Full Disk Access and the real chat on the Mac
 P7-T12,7,Dashboard backtests & ops,ingestion,Import StockIntel Market Summary Excel exports,Done,Date from file name; unknown symbols kept as OTHER until a PSX file classifies them; StockIntel allows Excel only (no API history) and limits exports per day
 P7-T13,7,Dashboard backtests & ops,learning,Follow skipped picks as shadow trades,Done,Each pick counted once; separate from the paper portfolio; shown on My trades
+P7-T14,7,Dashboard backtests & ops,execution,Practice fills during market hours from StockIntel prices,Done,Off by default; same fill rules as the evening; never fills twice; checked against the final bar
 P8-T1,8,Forward paper validation,ops,Run 30–60+ sessions of paper trading,Blocked,Needs MVP and daily price files
 P9-T1,9,Broker integration,execution,Confirm MMK / StockIntel API eligibility,Blocked,Needs written broker confirmation
 P10-T1,10,Live pilot,execution,Owner-approved limited live pilot,Blocked,Needs every live activation checklist item
